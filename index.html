@@ -2894,9 +2894,8 @@
     else if (player.drifting) speed = Math.max(minSpeed + 4, speed - 14 * brakeMult * dt);
     else speed += (cruiseSpeed - speed) * dt * 0.45;
 
-    animateWeatherParticles(dt, effSpeed);
-
     const effSpeed = speed;
+    animateWeatherParticles(dt, effSpeed);
     distance += effSpeed * dt;
     score += effSpeed * dt * 0.65 * currentCar.scoreMult;
 

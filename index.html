@@ -312,8 +312,42 @@
     pointer-events: none;
   }
 
+
+  .stop-btn {
+    position: absolute;
+    bottom: 94px;
+    left: 12px;
+    z-index: 11;
+    height: 54px;
+    padding: 0 16px;
+    border-radius: 15px;
+    border: 2px solid rgba(254, 202, 202, 0.75);
+    background: linear-gradient(135deg, rgba(220, 38, 38, 0.92), rgba(153, 27, 27, 0.95));
+    color: #fff;
+    font-size: 13px;
+    font-weight: 900;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.1;
+    box-shadow: 0 6px 20px rgba(220, 38, 38, 0.45);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .stop-btn small { font-size: 9.5px; font-weight: 700; opacity: 0.9; }
+  .stop-btn.active {
+    transform: scale(0.93);
+    background: linear-gradient(135deg, #ef4444, #b91c1c);
+    box-shadow: 0 0 22px rgba(239, 68, 68, 0.85);
+  }
+
   .ctrl-btn {
     pointer-events: auto;
+    touch-action: none;
+    -webkit-user-select: none;
     height: 62px;
     border-radius: 14px;
     border: 1px solid rgba(255, 255, 255, 0.2);
@@ -834,6 +868,9 @@
   <div class="floating-msg" id="floatingMsg">МЕСТО ПАРКОВКИ!</div>
   <div class="toast" id="toast"></div>
 
+  <!-- Dedicated Full-Stop Emergency Brake Button -->
+  <button class="stop-btn" id="btnHardStop" aria-label="Стоп"><span>🛑 СТОП</span><small>До 0 км/ч</small></button>
+
   <!-- Speedometer + Limit Sign -->
   <div class="speed-cluster">
     <div class="radar-dot" id="radarDot" title="Камера или светофор">📷</div>
@@ -1313,6 +1350,7 @@
 
   const btnLeft = document.getElementById('btnLeft');
   const btnBrake = document.getElementById('btnBrake');
+  const btnHardStop = document.getElementById('btnHardStop');
   const btnDrift = document.getElementById('btnDrift');
   const btnGas = document.getElementById('btnGas');
   const btnRight = document.getElementById('btnRight');
@@ -2291,7 +2329,8 @@
   let spawnCrosswalkTimer = 12.5;
   let spawnCoinTimer = 1.0;
 
-  const input = { left: false, right: false, drift: false, gas: false, brake: false };
+  const input = { left: false, right: false, drift: false, gas: false, brake: false, hardStop: false };
+  let lastSteerDir = 1;
 
   function addCoins(amount) {
     if (!currentAccount) return;
@@ -2537,7 +2576,7 @@
     spawnCrosswalkTimer = 12.0;
     spawnCoinTimer = 0.9;
 
-    input.left = input.right = input.drift = input.gas = input.brake = false;
+    input.left = input.right = input.drift = input.gas = input.brake = input.hardStop = false;
     updateControlVisuals();
 
     const wIcons = { day: '☀️', night: '🌙', rain: '🌧️', smog: '🌫️', ice: '❄️' };
@@ -2584,7 +2623,7 @@
     winParks.textContent = parksCount;
     winCoins.textContent = `+${earnedThisRun} ₸`;
     nextLevelBtn.style.display = activeLevel.num < LEVELS.length ? 'block' : 'none';
-    input.left = input.right = input.drift = input.gas = input.brake = false;
+    input.left = input.right = input.drift = input.gas = input.brake = input.hardStop = false;
     updateControlVisuals();
     winOverlay.classList.remove('hidden');
   }
@@ -2610,7 +2649,7 @@
     overParks.textContent = parksCount;
     overEarned.textContent = `+${earnedThisRun} ₸`;
 
-    input.left = input.right = input.drift = input.gas = input.brake = false;
+    input.left = input.right = input.drift = input.gas = input.brake = input.hardStop = false;
     updateControlVisuals();
     setTimeout(() => { if (mode === 'gameover') gameOverOverlay.classList.remove('hidden'); }, 320);
   }
@@ -2888,12 +2927,15 @@
     }
     if (mode !== 'playing') return;
 
-    const minSpeed = 10; const maxSpeed = 62;
+    const minSpeed = 8; const maxSpeed = 62;
     const cruiseSpeed = currentStreet.baseSpeed;
     const brakeMult = activeWeather === 'ice' ? 0.55 : (activeWeather === 'rain' ? 0.82 : 1.0);
-    if (input.gas) speed = Math.min(maxSpeed, speed + 26 * dt);
-    else if (input.brake) speed = Math.max(minSpeed, speed - 38 * brakeMult * dt);
-    else if (player.drifting) speed = Math.max(minSpeed + 4, speed - 14 * brakeMult * dt);
+    if (input.hardStop) {
+      speed = Math.max(0, speed - 74 * brakeMult * dt);
+      if (speed > 6) { spawnSmoke(player.x - 0.5, 1.5); spawnSmoke(player.x + 0.5, 1.5); }
+    } else if (input.gas) speed = Math.min(maxSpeed, speed + 26 * dt);
+    else if (input.brake) speed = Math.max(minSpeed, speed - 40 * brakeMult * dt);
+    else if (player.drifting) speed = Math.max(minSpeed + 4, speed - 10 * brakeMult * dt);
     else speed += (cruiseSpeed - speed) * dt * 0.45;
 
     const effSpeed = speed;
@@ -2905,24 +2947,38 @@
     if (player.invuln > 0) player.invuln = Math.max(0, player.invuln - dt);
 
     let steerDir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+    if (steerDir !== 0) lastSteerDir = steerDir;
     const wasDrifting = player.drifting;
-    player.drifting = input.drift;
-    if (player.drifting && !wasDrifting) sfxDrift();
+    player.drifting = input.drift && speed > 4;
+    if (player.drifting && !wasDrifting) { sfxDrift(); haptic('light'); }
 
     if (player.parkAnim > 0) {
       player.parkAnim = Math.max(0, player.parkAnim - dt);
       player.x += (player.parkTargetX - player.x) * Math.min(1, dt * 14);
-      player.yaw = Math.sin(player.parkAnim * 16) * 0.42;
+      player.yaw = Math.sin(player.parkAnim * 16) * 0.46;
       spawnSmoke(player.x - 0.6, 1.5); spawnSmoke(player.x + 0.6, 1.5);
     } else {
-      const boost = player.drifting ? 1.32 : 1.0;
-      const targetVx = steerDir * currentCar.steerSpeed * boost;
-      const steerGrip = activeWeather === 'ice' ? 4.2 : (player.drifting ? 7.5 : 13);
+      let effSteer = steerDir;
+      // When pressing Drift on mobile without holding Left/Right, auto-slide into nearby green parking bay or hold a stylish drift angle!
+      if (player.drifting && effSteer === 0) {
+        const nearGreen = parkingSpots.find(sp => !sp.parked && !sp.isDisabled && sp.z > -22 && sp.z < 6);
+        if (nearGreen && player.x < PARK_CENTER_X - 0.4) effSteer = 0.85;
+      }
+      const boost = player.drifting ? 1.48 : 1.0;
+      const targetVx = effSteer * currentCar.steerSpeed * boost;
+      const steerGrip = activeWeather === 'ice' ? 4.2 : (player.drifting ? 8.5 : 13);
       player.vx += (targetVx - player.vx) * Math.min(1, dt * steerGrip);
       player.x = clamp(player.x + player.vx * dt, ROAD_LEFT + currentCar.w * 0.52, PARK_RIGHT - currentCar.w * 0.52);
-      const targetYaw = -(player.vx / currentCar.steerSpeed) * (player.drifting ? 0.42 : 0.16);
+
+      let targetYaw = -(player.vx / currentCar.steerSpeed) * (player.drifting ? 0.52 : 0.16);
+      if (player.drifting && Math.abs(targetYaw) < 0.28) {
+        targetYaw = -lastSteerDir * 0.42;
+      }
       player.yaw += (targetYaw - player.yaw) * Math.min(1, dt * 11);
-      if (player.drifting) { spawnSmoke(player.x - 0.55, 1.6); spawnSmoke(player.x + 0.55, 1.6); }
+      if (player.drifting) {
+        score += effSpeed * dt * 0.5;
+        spawnSmoke(player.x - 0.55, 1.6); spawnSmoke(player.x + 0.55, 1.6);
+      }
     }
 
     if (playerMesh) {
@@ -3208,14 +3264,14 @@
 
   function updateControlVisuals() {
     btnLeft.classList.toggle('active', input.left); btnRight.classList.toggle('active', input.right);
-    btnDrift.classList.toggle('active', input.drift); btnGas.classList.toggle('active', input.gas); btnBrake.classList.toggle('active', input.brake);
+    btnDrift.classList.toggle('active', input.drift); btnGas.classList.toggle('active', input.gas); btnBrake.classList.toggle('active', input.brake); btnHardStop.classList.toggle('active', input.hardStop);
   }
   function bindHold(el, key) {
-    const down = (e) => { e.preventDefault(); if (mode !== 'playing') return; ensureAudio(); input[key] = true; updateControlVisuals(); };
+    const down = (e) => { e.preventDefault(); e.stopPropagation(); if (mode !== 'playing') return; ensureAudio(); input[key] = true; updateControlVisuals(); };
     const up = (e) => { e.preventDefault(); input[key] = false; updateControlVisuals(); };
     el.addEventListener('pointerdown', down); el.addEventListener('pointerup', up); el.addEventListener('pointerleave', up); el.addEventListener('pointercancel', up);
   }
-  bindHold(btnLeft, 'left'); bindHold(btnRight, 'right'); bindHold(btnDrift, 'drift'); bindHold(btnGas, 'gas'); bindHold(btnBrake, 'brake');
+  bindHold(btnLeft, 'left'); bindHold(btnRight, 'right'); bindHold(btnDrift, 'drift'); bindHold(btnGas, 'gas'); bindHold(btnBrake, 'brake'); bindHold(btnHardStop, 'hardStop');
 
   window.addEventListener('keydown', (e) => {
     if (mode !== 'playing' && mode !== 'gameover' && mode !== 'paused') return;
@@ -3223,6 +3279,7 @@
     else if (e.code === 'ArrowRight' || e.code === 'KeyD') { if (mode === 'playing') { input.right = true; updateControlVisuals(); } }
     else if (e.code === 'ArrowUp' || e.code === 'KeyW') { if (mode === 'playing') { input.gas = true; updateControlVisuals(); } }
     else if (e.code === 'ArrowDown' || e.code === 'KeyS') { if (mode === 'playing') { input.brake = true; updateControlVisuals(); } }
+    else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyB') { if (mode === 'playing') { input.hardStop = true; updateControlVisuals(); } }
     else if (e.code === 'Space') {
       e.preventDefault();
       if (mode === 'playing') { input.drift = true; updateControlVisuals(); }
@@ -3236,6 +3293,7 @@
     else if (e.code === 'ArrowRight' || e.code === 'KeyD') { input.right = false; updateControlVisuals(); }
     else if (e.code === 'ArrowUp' || e.code === 'KeyW') { input.gas = false; updateControlVisuals(); }
     else if (e.code === 'ArrowDown' || e.code === 'KeyS') { input.brake = false; updateControlVisuals(); }
+    else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyB') { input.hardStop = false; updateControlVisuals(); }
     else if (e.code === 'Space') { input.drift = false; updateControlVisuals(); }
   });
 
@@ -3310,7 +3368,7 @@
   }
   function fallbackCopy(text) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); showToast('Скопировано!'); } catch (e) {} document.body.removeChild(ta); }
 
-  function pauseGame() { if (mode !== 'playing') return; mode = 'paused'; pauseStreetInfo.textContent = `${currentStreet.name} (${currentCar.name})`; pauseOverlay.classList.remove('hidden'); input.left = input.right = input.drift = input.gas = input.brake = false; updateControlVisuals(); }
+  function pauseGame() { if (mode !== 'playing') return; mode = 'paused'; pauseStreetInfo.textContent = `${currentStreet.name} (${currentCar.name})`; pauseOverlay.classList.remove('hidden'); input.left = input.right = input.drift = input.gas = input.brake = input.hardStop = false; updateControlVisuals(); }
   function resumeGame() { if (mode !== 'paused') return; mode = 'playing'; pauseOverlay.classList.add('hidden'); lastTime = performance.now(); }
   function goToMenu() { mode = 'menu'; pauseOverlay.classList.add('hidden'); winOverlay.classList.add('hidden'); gameOverOverlay.classList.add('hidden'); startOverlay.classList.remove('hidden'); renderMenus(); }
 

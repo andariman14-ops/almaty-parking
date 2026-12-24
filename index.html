@@ -1501,10 +1501,11 @@
     }
   }
 
+  let lastCloudErr = '';
   async function syncProfileToSupabase(acc) {
-    if (!SUPABASE_URL || !SUPABASE_ANON_KEY || acc.isGuest) return;
+    if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !acc || acc.isGuest) return;
     try {
-      await fetch(`${SUPABASE_URL}/rest/v1/players`, {
+      const resp = await fetch(`${SUPABASE_URL}/rest/v1/players`, {
         method: 'POST',
         headers: sbHeaders({ 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates' }),
         body: JSON.stringify({
@@ -1517,7 +1518,15 @@
           max_level: acc.maxLevel
         })
       });
-    } catch (e) {}
+      if (!resp.ok) {
+        const txt = await resp.text().catch(() => '');
+        lastCloudErr = `POST ${resp.status} ${txt.slice(0, 80)}`;
+      } else {
+        lastCloudErr = '';
+      }
+    } catch (e) {
+      lastCloudErr = 'NET ' + (e && e.message ? e.message : 'err');
+    }
   }
 
   async function fetchCloudProfile(nickKey, pin) {
@@ -1546,7 +1555,9 @@
     lbTabDistricts.classList.toggle('selected', lbTab === 'districts');
     lbList.innerHTML = '<div class="lb-row"><span>Загружаю...</span></div>';
 
+    if (currentAccount && !currentAccount.isGuest) await syncProfileToSupabase(currentAccount);
     let entries = [];
+    let cloudStatus = '';
     if (SUPABASE_URL && SUPABASE_ANON_KEY) {
       try {
         const resp = await fetch(`${SUPABASE_URL}/rest/v1/players?select=nick,district,best_score,max_level&order=best_score.desc&limit=50`, {
@@ -1555,9 +1566,16 @@
         if (resp.ok) {
           const rows = await resp.json();
           entries = rows.map(r => ({ nick: r.nick, district: r.district || 'Алматы', best: r.best_score || 0, level: r.max_level || 1 }));
+          cloudStatus = `☁️ Облако подключено (игроков: ${rows.length})`;
+        } else {
+          const txt = await resp.text().catch(() => '');
+          cloudStatus = `⚠️ Ошибка чтения: ${resp.status} ${txt.slice(0, 70)}`;
         }
-      } catch (e) {}
+      } catch (e) {
+        cloudStatus = '⚠️ Нет связи с облаком';
+      }
     }
+    if (lastCloudErr) cloudStatus = `⚠️ Ошибка записи: ${lastCloudErr}`;
 
     if (!entries.length) {
       const map = loadAllLocalAccounts();
@@ -1570,7 +1588,7 @@
 
     lbList.innerHTML = '';
     if (lbTab === 'players') {
-      lbSubtitle.textContent = 'Топ водителей по лучшему счёту и уровню.';
+      lbSubtitle.textContent = cloudStatus || 'Топ водителей по лучшему счёту и уровню.';
       if (!entries.length) { lbList.innerHTML = '<div class="lb-row"><span>Пока нет рекордов!</span></div>'; return; }
       entries.slice(0, 15).forEach((item, idx) => {
         const row = document.createElement('div');

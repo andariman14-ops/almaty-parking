@@ -4,12 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Парковка в час пик: Алматы 3D</title>
-<meta name="description" content="3D аркада по улицам Алматы: 8 уровней кампании, пр. Достык, Абая, Аль Фараби и Толе би, камеры Сергек, курьеры и рейтинг водителей!">
+<meta name="description" content="3D аркада по улицам Алматы: светофоры, Сергек, W124, номера 02, парковка для инвалидов, автобусные остановки, ДТП и битва районов!">
 <meta property="og:title" content="Парковка в час пик: Алматы 3D">
-<meta property="og:description" content="Пройди 8 уровней по улицам Алматы без штрафов Сергек и попади в топ водителей!">
+<meta property="og:description" content="Пройди 8 уровней по улицам Алматы: объезжай ДТП, курьеров и остановки, не занимай места для инвалидов и попади в Топ районов!">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#0b1120">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root {
     --bg: #0b1120;
@@ -139,7 +140,6 @@
     backdrop-filter: blur(6px);
   }
 
-  /* Live Level Goal Bar */
   .goal-pill {
     display: none;
     align-items: center;
@@ -155,9 +155,7 @@
     width: fit-content;
   }
 
-  .goal-pill.visible {
-    display: inline-flex;
-  }
+  .goal-pill.visible { display: inline-flex; }
 
   .hud-right {
     display: flex;
@@ -287,7 +285,7 @@
     top: 34%;
     left: 50%;
     transform: translateX(-50%);
-    font-size: 19px;
+    font-size: 18px;
     font-weight: 900;
     text-shadow: 0 3px 12px rgba(0, 0, 0, 0.9);
     pointer-events: none;
@@ -355,13 +353,13 @@
 
   .card {
     width: 100%;
-    max-width: 460px;
+    max-width: 465px;
     max-height: 94%;
     overflow-y: auto;
     background: linear-gradient(180deg, rgba(30, 41, 59, 0.97) 0%, rgba(15, 23, 42, 0.98) 100%);
     border: 1px solid rgba(148, 163, 184, 0.28);
     border-radius: 22px;
-    padding: 18px 18px;
+    padding: 16px 18px;
     box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65);
   }
 
@@ -377,22 +375,13 @@
     margin-bottom: 10px;
   }
 
-  .profile-info {
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-  }
-
+  .profile-info { display: flex; flex-direction: column; gap: 1px; }
   .profile-name { font-size: 13px; font-weight: 900; color: #f8fafc; }
   .profile-sub { font-size: 10.5px; color: #94a3b8; }
-
-  .profile-actions {
-    display: flex;
-    gap: 6px;
-  }
+  .profile-actions { display: flex; gap: 5px; }
 
   .mini-pill-btn {
-    padding: 6px 10px;
+    padding: 6px 9px;
     border-radius: 9px;
     border: 1px solid rgba(148, 163, 184, 0.3);
     background: rgba(30, 41, 59, 0.9);
@@ -420,13 +409,13 @@
 
   .subtitle {
     margin: 0 0 10px;
-    font-size: 12.5px;
+    font-size: 12px;
     line-height: 1.45;
     color: #cbd5e1;
   }
 
   .section-label {
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.6px;
@@ -440,10 +429,49 @@
     gap: 6px;
   }
 
-  .street-grid, .car-grid, .level-grid {
+  .street-grid, .car-grid, .level-grid, .plate-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 7px;
+  }
+
+  .swatch-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+
+  .swatch-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    cursor: pointer;
+  }
+
+  .swatch-btn.selected {
+    border-color: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.45);
+  }
+
+  .tint-toggle {
+    padding: 6px 11px;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    background: rgba(15, 23, 42, 0.8);
+    color: #e2e8f0;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-left: auto;
+  }
+
+  .tint-toggle.on {
+    border-color: #22c55e;
+    background: rgba(34, 197, 94, 0.2);
+    color: #86efac;
   }
 
   .pick-btn {
@@ -462,7 +490,7 @@
   }
 
   .pick-btn.locked {
-    opacity: 0.62;
+    opacity: 0.65;
     border-style: dashed;
   }
 
@@ -482,18 +510,8 @@
     line-height: 1.3;
   }
 
-  .form-group {
-    margin-bottom: 10px;
-  }
-
-  .form-group label {
-    display: block;
-    font-size: 11.5px;
-    font-weight: 700;
-    color: #cbd5e1;
-    margin-bottom: 4px;
-  }
-
+  .form-group { margin-bottom: 10px; }
+  .form-group label { display: block; font-size: 11.5px; font-weight: 700; color: #cbd5e1; margin-bottom: 4px; }
   .form-input {
     width: 100%;
     padding: 11px 12px;
@@ -505,20 +523,16 @@
     outline: none;
   }
 
-  .form-input:focus {
-    border-color: #38bdf8;
-  }
-
   .auth-tabs {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
 
   .primary-btn {
     width: 100%;
-    margin-top: 12px;
+    margin-top: 11px;
     padding: 13px 18px;
     border: none;
     border-radius: 14px;
@@ -532,26 +546,39 @@
 
   .secondary-btn {
     width: 100%;
-    margin-top: 8px;
+    margin-top: 7px;
     padding: 10px 16px;
     border: 1px solid rgba(148, 163, 184, 0.3);
     border-radius: 14px;
     background: rgba(30, 41, 59, 0.82);
     color: #e2e8f0;
-    font-size: 13.5px;
+    font-size: 13px;
     font-weight: 700;
     cursor: pointer;
   }
 
   .threads-btn {
     width: 100%;
-    margin-top: 8px;
-    padding: 11px 16px;
+    margin-top: 7px;
+    padding: 10px 16px;
     border: 1px solid rgba(255, 255, 255, 0.25);
     border-radius: 14px;
     background: #0f172a;
     color: #fff;
-    font-size: 13.5px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .card-dl-btn {
+    width: 100%;
+    margin-top: 7px;
+    padding: 10px 16px;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 14px;
+    background: rgba(14, 165, 233, 0.22);
+    color: #e0f2fe;
+    font-size: 13px;
     font-weight: 800;
     cursor: pointer;
   }
@@ -596,13 +623,7 @@
     margin-bottom: 10px;
   }
 
-  .lb-list {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin: 10px 0;
-  }
-
+  .lb-list { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
   .lb-row {
     display: flex;
     justify-content: space-between;
@@ -613,11 +634,7 @@
     border: 1px solid rgba(148, 163, 184, 0.18);
     font-size: 12.5px;
   }
-
-  .lb-row.me {
-    border-color: #22c55e;
-    background: rgba(34, 197, 94, 0.15);
-  }
+  .lb-row.me { border-color: #22c55e; background: rgba(34, 197, 94, 0.15); }
 
   .toast {
     position: absolute;
@@ -639,12 +656,147 @@
   }
 
   .toast.show { opacity: 1; }
+
+  .mode-tabs-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+  .mode-tabs-4 .pick-btn { padding: 7px 4px; text-align: center; }
+  .mode-tabs-4 .pick-title { justify-content: center; font-size: 11.5px; }
+  .mode-tabs-4 .pick-sub { font-size: 9.5px; }
+
+  .weather-row { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 10px; }
+  .weather-chip {
+    flex: 1 1 auto;
+    padding: 6px 8px;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    background: rgba(30, 41, 59, 0.72);
+    color: #e2e8f0;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+  .weather-chip.selected {
+    border-color: #38bdf8;
+    background: rgba(56, 189, 248, 0.2);
+    color: #fff;
+  }
+
+  .challenge-banner {
+    display: none;
+    padding: 9px 11px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(239, 68, 68, 0.2));
+    border: 1px solid rgba(251, 191, 36, 0.55);
+    color: #fef08a;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 10px;
+    text-align: center;
+  }
+  .challenge-banner.visible { display: block; }
+
+  .hud-challenge-pill {
+    display: none;
+    align-self: flex-start;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, 0.22);
+    border: 1px solid rgba(251, 191, 36, 0.55);
+    color: #fef08a;
+    font-size: 11px;
+    font-weight: 800;
+  }
+  .hud-challenge-pill.visible { display: inline-flex; }
+
+  .challenge-btn {
+    width: 100%;
+    margin-top: 7px;
+    padding: 11px 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(251, 191, 36, 0.55);
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(234, 88, 12, 0.28));
+    color: #fef08a;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+
+  #weatherOverlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 4;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+  #weatherOverlay.w-rain {
+    opacity: 1;
+    background:
+      linear-gradient(180deg, rgba(15, 23, 42, 0.35), rgba(30, 41, 59, 0.14)),
+      repeating-linear-gradient(102deg, rgba(186, 230, 253, 0.14) 0px, rgba(186, 230, 253, 0.14) 2px, transparent 2px, transparent 26px);
+    background-size: 100% 100%, 140px 140px;
+    animation: rainFall 0.38s linear infinite;
+  }
+  @keyframes rainFall {
+    0% { background-position: 0 0, 0 0; }
+    100% { background-position: 0 0, -28px 140px; }
+  }
+  #weatherOverlay.w-ice {
+    opacity: 1;
+    background:
+      radial-gradient(circle at 50% 50%, transparent 56%, rgba(186, 230, 253, 0.38) 100%);
+    box-shadow: inset 0 0 60px rgba(224, 242, 254, 0.42);
+  }
+  #weatherOverlay.w-smog {
+    opacity: 1;
+    background: linear-gradient(180deg, rgba(180, 165, 130, 0.42) 0%, rgba(148, 145, 135, 0.28) 55%, rgba(120, 113, 108, 0.18) 100%);
+  }
+  #weatherOverlay.w-night {
+    opacity: 1;
+    background: radial-gradient(circle at 50% 65%, transparent 38%, rgba(2, 6, 23, 0.52) 100%);
+  }
+
+  .rage-toast {
+    position: absolute;
+    top: 112px;
+    left: 50%;
+    transform: translateX(-50%) scale(0.92);
+    max-width: 90vw;
+    padding: 8px 14px;
+    border-radius: 14px;
+    background: rgba(127, 29, 29, 0.92);
+    border: 1.5px solid rgba(251, 146, 60, 0.85);
+    color: #fef3c7;
+    font-size: 13px;
+    font-weight: 800;
+    z-index: 26;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+  .rage-toast.show { opacity: 1; transform: translateX(-50%) scale(1); }
+
+  .lang-btn {
+    padding: 5px 8px;
+    border-radius: 9px;
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    background: rgba(15, 23, 42, 0.85);
+    color: #bae6fd;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+  }
 </style>
 </head>
 <body>
 <div id="app">
   <canvas id="gameCanvas"></canvas>
+  <div id="weatherOverlay"></div>
   <div id="flashOverlay"></div>
+  <div class="rage-toast" id="rageToast"></div>
 
   <!-- HUD -->
   <div class="hud">
@@ -663,8 +815,10 @@
         <div class="landmark-pill" id="landmarkBadge">Гостиница Казахстан</div>
       </div>
       <div class="goal-pill" id="goalPill">Ур. 1: P 0/2 • Очки 0/500</div>
+      <div class="hud-challenge-pill" id="hudChallengePill">⚔️ Цель: 0</div>
     </div>
     <div class="hud-right">
+      <button class="icon-btn" id="hudLangBtn" title="Язык / Тіл" aria-label="Язык" style="font-size:11px;font-weight:900">RU</button>
       <button class="icon-btn" id="camBtn" title="Камера" aria-label="Камера">🎥</button>
       <button class="icon-btn" id="soundBtn" title="Звук и голос" aria-label="Звук">🔊</button>
       <button class="icon-btn" id="pauseBtn" title="Пауза" aria-label="Пауза">⏸</button>
@@ -682,7 +836,7 @@
 
   <!-- Speedometer + Limit Sign -->
   <div class="speed-cluster">
-    <div class="radar-dot" id="radarDot" title="Камера или полиция">📷</div>
+    <div class="radar-dot" id="radarDot" title="Камера или светофор">📷</div>
     <div class="limit-sign" id="limitSign">60</div>
     <div class="speed-pill" id="speedPill">
       <div class="speed-num" id="speedNum">60</div>
@@ -699,12 +853,16 @@
     <button class="ctrl-btn" id="btnRight" aria-label="Вправо"><span>▶</span><small>Вправо</small></button>
   </div>
 
-  <!-- AUTH OVERLAY (Registration / Login so every new player starts fresh!) -->
+  <!-- AUTH OVERLAY -->
   <div class="overlay" id="authOverlay">
     <div class="card">
-      <div class="badge-top">АЛМАТЫ 3D • ПРОФИЛЬ ВОДИТЕЛЯ</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px">
+        <div class="badge-top" id="authBadgeTop" style="margin-bottom:0">АЛМАТЫ 3D • ПРОФИЛЬ ВОДИТЕЛЯ</div>
+        <button class="lang-btn" id="authLangBtn">🇰🇿 ҚАЗ</button>
+      </div>
+      <div class="challenge-banner" id="authChallengeBanner"></div>
       <h1>Добро пожаловать в Алматы!</h1>
-      <p class="subtitle">Создай свой профиль, чтобы сохранять рекорды, пройденные уровни и гараж отдельно от других игроков.</p>
+      <p class="subtitle">Создай профиль водителя, выбери район для Битвы районов и сохраняй свои уровни, тюнинг и рекорды.</p>
 
       <div class="auth-tabs">
         <button class="pick-btn selected" id="tabRegisterBtn">
@@ -718,7 +876,7 @@
       </div>
 
       <div class="form-group">
-        <label for="authNick">Твой ник (латиницей или кириллицей)</label>
+        <label for="authNick">Твой ник</label>
         <input type="text" id="authNick" class="form-input" maxlength="20" placeholder="Например: Arman_02">
       </div>
 
@@ -738,7 +896,7 @@
       </div>
 
       <div class="form-group">
-        <label for="authPin">Придумай PIN код (4 цифры для входа)</label>
+        <label for="authPin">Придумай PIN код (4 цифры)</label>
         <input type="password" id="authPin" class="form-input" maxlength="8" inputmode="numeric" placeholder="Например: 0202">
       </div>
 
@@ -747,59 +905,52 @@
     </div>
   </div>
 
-  <!-- MAIN MENU / LEVELS / GARAGE OVERLAY -->
+  <!-- MAIN MENU / LEVELS / GARAGE / TUNING OVERLAY -->
   <div class="overlay hidden" id="startOverlay">
     <div class="card">
       <div class="profile-bar">
         <div class="profile-info">
           <span class="profile-name" id="profileNameText">@Гость</span>
-          <span class="profile-sub" id="profileSubText">Медеуский • Уровень 1/8</span>
+          <span class="profile-sub" id="profileSubText">Медеуский • Ур. 1/8 • 123 ABC 02</span>
         </div>
         <div class="profile-actions">
+          <button class="mini-pill-btn" id="menuLangBtn">ҚАЗ</button>
           <button class="mini-pill-btn" id="openLbBtn">🏆 Топ</button>
-          <button class="mini-pill-btn" id="voiceTestBtn">🔊 Тест</button>
+          <button class="mini-pill-btn" id="openTuningBtn">🎨 Тюнинг</button>
           <button class="mini-pill-btn" id="logoutBtn">Выйти</button>
         </div>
       </div>
+      <div class="challenge-banner" id="menuChallengeBanner"></div>
 
       <div class="stats-row">
-        <div class="stat-box">
-          <div class="stat-val" id="menuBest">0</div>
-          <div class="stat-lbl">Рекорд</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-val" style="color:#fbbf24" id="menuCoins">0 ₸</div>
-          <div class="stat-lbl">Баланс</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-val" style="color:#4ade80" id="menuLevelVal">1 / 8</div>
-          <div class="stat-lbl">Уровень</div>
-        </div>
+        <div class="stat-box"><div class="stat-val" id="menuBest">0</div><div class="stat-lbl">Рекорд</div></div>
+        <div class="stat-box"><div class="stat-val" style="color:#fbbf24" id="menuCoins">0 ₸</div><div class="stat-lbl">Баланс</div></div>
+        <div class="stat-box"><div class="stat-val" style="color:#4ade80" id="menuLevelVal">1 / 8</div><div class="stat-lbl">Уровень</div></div>
       </div>
 
-      <div class="section-label">Режим игры</div>
-      <div class="mode-tabs-3">
-        <button class="pick-btn selected" id="modeLevelsBtn">
-          <div class="pick-title"><span>Уровни</span></div>
-          <div class="pick-sub">8 миссий</div>
-        </button>
-        <button class="pick-btn" id="modeArcadeBtn">
-          <div class="pick-title"><span>Рекорд</span></div>
-          <div class="pick-sub">Бесконечно</div>
-        </button>
-        <button class="pick-btn" id="modeFreeBtn">
-          <div class="pick-title"><span>Круиз</span></div>
-          <div class="pick-sub">Без аварий</div>
-        </button>
+      <div class="section-label" id="lblMode">Режим игры</div>
+      <div class="mode-tabs-4">
+        <button class="pick-btn selected" id="modeLevelsBtn"><div class="pick-title"><span id="txtModeLevels">Уровни</span></div><div class="pick-sub" id="subModeLevels">8 миссий</div></button>
+        <button class="pick-btn" id="modeDailyBtn"><div class="pick-title"><span id="txtModeDaily">📅 День</span></div><div class="pick-sub" id="subModeDaily">Трасса дня</div></button>
+        <button class="pick-btn" id="modeArcadeBtn"><div class="pick-title"><span id="txtModeArcade">Рекорд</span></div><div class="pick-sub" id="subModeArcade">Бесконечно</div></button>
+        <button class="pick-btn" id="modeFreeBtn"><div class="pick-title"><span id="txtModeFree">Круиз</span></div><div class="pick-sub" id="subModeFree">Без аварий</div></button>
       </div>
 
-      <!-- Campaign Levels Block -->
+      <div class="section-label" id="lblWeather">Погода в Алматы</div>
+      <div class="weather-row" id="weatherRow">
+        <button class="weather-chip selected" data-w="auto" id="wAuto">Авто</button>
+        <button class="weather-chip" data-w="day" id="wDay">☀️ День</button>
+        <button class="weather-chip" data-w="night" id="wNight">🌙 Ночь</button>
+        <button class="weather-chip" data-w="rain" id="wRain">🌧️ Дождь</button>
+        <button class="weather-chip" data-w="smog" id="wSmog">🌫️ Смог</button>
+        <button class="weather-chip" data-w="ice" id="wIce">❄️ Гололёд</button>
+      </div>
+
       <div id="levelsBlock">
-        <div class="section-label">Выбери уровень кампании Алматы</div>
+        <div class="section-label">Кампания Алматы (зелёные P + не вставай на синие ♿)</div>
         <div class="level-grid" id="levelList"></div>
       </div>
 
-      <!-- Free Street Selection Block (for Arcade & Cruise) -->
       <div id="streetsBlock" style="display:none">
         <div class="section-label">Выбери улицу Алматы</div>
         <div class="street-grid" id="streetList"></div>
@@ -808,16 +959,37 @@
       <div class="section-label">Гараж</div>
       <div class="car-grid" id="carList"></div>
 
-      <button class="primary-btn" id="startBtn">Начать уровень 1!</button>
+      <button class="primary-btn" id="startBtn">Начать Уровень 1!</button>
     </div>
   </div>
 
-  <!-- LEADERBOARD OVERLAY -->
+  <!-- TUNING & PLATES OVERLAY -->
+  <div class="overlay hidden" id="tuningOverlay">
+    <div class="card">
+      <div class="badge-top">АВТОТЮНИНГ АЛМАТЫ</div>
+      <h2>🎨 Цвет, тонировка и номера 02</h2>
+      <p class="subtitle">Твой номер виден прямо на багажнике 3D машины во время езды!</p>
+
+      <div class="section-label">Цвет кузова и тонировка</div>
+      <div class="swatch-row" id="swatchRow"></div>
+
+      <div class="section-label">Номера региона 02</div>
+      <div class="plate-grid" id="plateList"></div>
+
+      <button class="primary-btn" id="closeTuningBtn">Готово, в гараж</button>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD & DISTRICT BATTLE OVERLAY -->
   <div class="overlay hidden" id="lbOverlay">
     <div class="card">
-      <div class="badge-top">РЕЙТИНГ ВОДИТЕЛЕЙ АЛМАТЫ</div>
-      <h2>🏆 Топ игроков</h2>
-      <p class="subtitle" id="lbSubtitle">Рейтинг по лучшему счёту и пройденным уровням.</p>
+      <div class="badge-top">РЕЙТИНГ АЛМАТЫ</div>
+      <h2>🏆 Топ водителей и районов</h2>
+      <div class="auth-tabs">
+        <button class="pick-btn selected" id="lbTabPlayers"><div class="pick-title"><span>Игроки</span></div></button>
+        <button class="pick-btn" id="lbTabDistricts"><div class="pick-title"><span>Битва районов</span></div></button>
+      </div>
+      <p class="subtitle" id="lbSubtitle">Рейтинг по лучшему счёту.</p>
       <div class="lb-list" id="lbList"></div>
       <button class="primary-btn" id="closeLbBtn">Назад в гараж</button>
     </div>
@@ -842,10 +1014,12 @@
       <div class="stats-row">
         <div class="stat-box"><div class="stat-val" id="winScore">0</div><div class="stat-lbl">Счёт</div></div>
         <div class="stat-box"><div class="stat-val" style="color:#4ade80" id="winParks">0</div><div class="stat-lbl">Парковок</div></div>
-        <div class="stat-box"><div class="stat-val" style="color:#fbbf24" id="winCoins">+0 ₸</div><div class="stat-lbl">Всего за уровень</div></div>
+        <div class="stat-box"><div class="stat-val" style="color:#fbbf24" id="winCoins">+0 ₸</div><div class="stat-lbl">Всего</div></div>
       </div>
       <button class="primary-btn" id="nextLevelBtn">Следующий уровень ▶</button>
-      <button class="threads-btn" id="winShareThreadsBtn">@ Поделиться победой в Threads</button>
+      <button class="challenge-btn" id="winChallengeBtn">⚔️ Бросить вызов другу (ссылка)</button>
+      <button class="card-dl-btn" id="winDownloadCardBtn">📸 Скачать карточку рекорда (PNG)</button>
+      <button class="threads-btn" id="winShareThreadsBtn">@ Скопировать текст для Threads</button>
       <button class="secondary-btn" id="winToMenuBtn">В гараж</button>
     </div>
   </div>
@@ -864,8 +1038,10 @@
       </div>
 
       <button class="primary-btn" id="restartBtn">Ещё раз! (Пробел)</button>
-      <button class="threads-btn" id="shareThreadsBtn">@ Скопировать результат для Threads</button>
-      <button class="secondary-btn" id="overToMenuBtn">В гараж (уровни / авто)</button>
+      <button class="challenge-btn" id="overChallengeBtn">⚔️ Бросить вызов другу (ссылка)</button>
+      <button class="card-dl-btn" id="overDownloadCardBtn">📸 Скачать карточку рекорда (PNG)</button>
+      <button class="threads-btn" id="shareThreadsBtn">@ Скопировать текст для Threads</button>
+      <button class="secondary-btn" id="overToMenuBtn">В гараж (уровни / тюнинг)</button>
     </div>
   </div>
 </div>
@@ -874,15 +1050,162 @@
 (() => {
   'use strict';
 
-  // OPTIONAL CLOUD SYNC (Supabase): leave empty for instant local accounts per device,
-  // or fill in your free Supabase project URL & Anon Key to share accounts + global Top 20 across all phones!
   const SUPABASE_URL = '';
   const SUPABASE_ANON_KEY = '';
+
+  // ==================== НАТИВНЫЕ РЕКЛАМНЫЕ БИЛБОРДЫ (МЕНЯЙ ЗДЕСЬ ЗА 10 СЕКУНД) ====================
+  const BILLBOARD_ADS = [
+    { top: 'ALMATY DETAILING', bottom: 'Керамика и плёнка • 02', bg: '#0f172a', accent: '#38bdf8' },
+    { top: 'COFFEE 02 • 24/7', bottom: 'Эспрессо на Достык', bg: '#1e1b4b', accent: '#fbbf24' },
+    { top: 'СТО МЕДЕУ', bottom: 'Ходовка без очереди', bg: '#064e3b', accent: '#4ade80' },
+    { top: 'ТВОЯ РЕКЛАМА ЗДЕСЬ', bottom: 'Пиши @almaty_parking', bg: '#450a0a', accent: '#f87171' }
+  ];
+
+  // ==================== TELEGRAM MINI APP + HAPTICS ====================
+  const tgApp = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+  if (tgApp) {
+    try { tgApp.ready(); tgApp.expand(); } catch (e) {}
+  }
+
+  function haptic(kind) {
+    try {
+      if (tgApp && tgApp.HapticFeedback) {
+        if (kind === 'success') tgApp.HapticFeedback.notificationOccurred('success');
+        else if (kind === 'error') tgApp.HapticFeedback.notificationOccurred('error');
+        else if (kind === 'heavy') tgApp.HapticFeedback.impactOccurred('heavy');
+        else tgApp.HapticFeedback.impactOccurred('light');
+        return;
+      }
+      if (navigator.vibrate) {
+        if (kind === 'success') navigator.vibrate([25, 30, 35]);
+        else if (kind === 'error') navigator.vibrate([70, 40, 70]);
+        else if (kind === 'heavy') navigator.vibrate(140);
+        else navigator.vibrate(18);
+      }
+    } catch (e) {}
+  }
+
+  // ==================== DAILY CHALLENGE SEEDED RNG (ALMATY UTC+5) ====================
+  function getAlmatyDateKey() {
+    const d = new Date(Date.now() + 5 * 3600 * 1000);
+    const y = d.getUTCFullYear();
+    const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(d.getUTCDate()).padStart(2, '0');
+    return { key: `${y}-${m}-${day}`, label: `${day}.${m}`, seed: Number(`${y}${m}${day}`) };
+  }
+  const DAILY_INFO = getAlmatyDateKey();
+
+  let dailyRngState = 1;
+  function resetDailyRng() { dailyRngState = (DAILY_INFO.seed ^ 0x9e3779b9) >>> 0; }
+  function gameRand() {
+    if (currentAccount && currentAccount.playStyle === 'daily') {
+      dailyRngState = (dailyRngState + 0x6D2B79F5) | 0;
+      let t = Math.imul(dailyRngState ^ (dailyRngState >>> 15), 1 | dailyRngState);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+    return Math.random();
+  }
+
+  // ==================== CHALLENGE FRIEND URL PARSER ====================
+  let activeChallenge = null;
+  let challengeBeaten = false;
+  (function parseChallengeFromUrl() {
+    try {
+      const p = new URLSearchParams(window.location.search);
+      const cn = (p.get('ch_name') || '').trim().slice(0, 20);
+      const cs = parseInt(p.get('ch_score') || '0', 10);
+      const cc = (p.get('ch_car') || '').trim().slice(0, 24);
+      const cm = (p.get('ch_mode') || '').trim();
+      if (cn && cs > 0) activeChallenge = { name: cn, score: cs, car: cc || 'Camry 70', mode: cm || 'arcade' };
+    } catch (e) {}
+  })();
+
+  // ==================== RU / KZ LOCALIZATION ====================
+  let currentLang = 'ru';
+  try { currentLang = localStorage.getItem('almaty_lang_v4') || 'ru'; } catch (e) {}
+
+  const I18N = {
+    ru: {
+      langBtn: '🇰🇿 ҚАЗ', hudLang: 'RU',
+      authBadge: 'АЛМАТЫ 3D • ПРОФИЛЬ ВОДИТЕЛЯ',
+      authTitle: 'Добро пожаловать в Алматы!',
+      authSub: 'Создай профиль водителя, выбери район для Битвы районов и сохраняй свои уровни, тюнинг и рекорды.',
+      guestBtn: 'Играть как гость (с нуля)',
+      createBtn: 'Создать профиль и играть!',
+      loginBtn: 'Войти в свой профиль',
+      lblMode: 'Режим игры', lblWeather: 'Погода в Алматы',
+      mLevels: 'Уровни', mLevelsSub: '8 миссий',
+      mDaily: '📅 День', mDailySub: `Трасса ${DAILY_INFO.label}`,
+      mArcade: 'Рекорд', mArcadeSub: 'Бесконечно',
+      mFree: 'Круиз', mFreeSub: 'Без аварий',
+      wAuto: 'Авто', wDay: '☀️ День', wNight: '🌙 Ночь', wRain: '🌧️ Дождь', wSmog: '🌫️ Смог', wIce: '❄️ Гололёд',
+      fineWord: 'Штраф',
+      startDaily: `Старт: Заезд дня (${DAILY_INFO.label})`,
+      startLevel: (n) => `Начать Уровень ${n}!`,
+      startStreet: (s) => `Поехали: ${s}!`,
+      chBanner: (c) => `⚔️ Вызов от @${c.name}: побить ${c.score} очков (${c.car})!`,
+      chHud: (c) => `⚔️ Цель @${c.name}: ${c.score}`,
+      chBeaten: '🏆 ВЫЗОВ ДРУГА ПОБИТ! +100 ₸',
+      chCopied: 'Ссылка-вызов скопирована! Кидай другу!',
+      navStart: (st, lim) => `Поехали. ${st}. Ограничение скорости ${lim}.`,
+      navRed: 'Впереди красный светофор, притормозите',
+      navSergek: (lim) => `Впереди камера Сергек, ограничение ${lim}`,
+      navAcc: 'Впереди ДТП, перестройтесь',
+      navDisabled: 'Парковка для инвалидов запрещена. Штраф 50 тенге.',
+      navZebra: 'Впереди пешеходный переход, пропустите людей',
+      navMoped: 'Осторожно, мопедист справа',
+      zebraFine: 'ПЕШЕХОД! ШТРАФ -40 ₸',
+      zebraGood: 'ПРОПУСТИЛ ПЕШЕХОДА! +15 ₸',
+      zebraCrash: 'Не пропустил пешехода на зебре!',
+      mopedCrash: 'Подрезал курьер на мопеде!',
+      challengeBtnText: '⚔️ Бросить вызов другу (ссылка)'
+    },
+    kz: {
+      langBtn: '🇷🇺 РУС', hudLang: 'KZ',
+      authBadge: 'АЛМАТЫ 3D • ЖҮРГІЗУШІ ПРОФИЛІ',
+      authTitle: 'Алматыға қош келдің!',
+      authSub: 'Профиль аш, ауданыңды таңда, деңгейлерден өтіп, тюнинг пен рекордтарыңды сақта.',
+      guestBtn: 'Қонақ ретінде ойнау (нөлден)',
+      createBtn: 'Профиль ашу және ойнау!',
+      loginBtn: 'Профильге кіру',
+      lblMode: 'Ойын режимі', lblWeather: 'Алматы ауа райы',
+      mLevels: 'Деңгей', mLevelsSub: '8 миссия',
+      mDaily: '📅 Күн', mDailySub: `Трасса ${DAILY_INFO.label}`,
+      mArcade: 'Рекорд', mArcadeSub: 'Шексіз',
+      mFree: 'Еркін', mFreeSub: 'Апатсыз',
+      wAuto: 'Авто', wDay: '☀️ Күн', wNight: '🌙 Түн', wRain: '🌧️ Жаңбыр', wSmog: '🌫️ Түтін', wIce: '❄️ Көктайғақ',
+      fineWord: 'Айыппұл',
+      startDaily: `Бастау: Күн трассасы (${DAILY_INFO.label})`,
+      startLevel: (n) => `${n}-деңгейді бастау!`,
+      startStreet: (s) => `Кеттік: ${s}!`,
+      chBanner: (c) => `⚔️ @${c.name} шақыруы: ${c.score} ұпайдан ас (${c.car})!`,
+      chHud: (c) => `⚔️ Мақсат @${c.name}: ${c.score}`,
+      chBeaten: '🏆 ДОСЫҢНЫҢ РЕКОРДЫ ЖАҢАРДЫ! +100 ₸',
+      chCopied: 'Шақыру сілтемесі көшірілді! Досыңа жібер!',
+      navStart: (st, lim) => `Кеттік. ${st}. Жылдамдық шегі ${lim}.`,
+      navRed: 'Алда қызыл шам, тежегішті бас',
+      navSergek: (lim) => `Алда Сергек камерасы, жылдамдық ${lim}`,
+      navAcc: 'Алда жол апаты, басқа жолаққа ауыс',
+      navDisabled: 'Мүгедектер тұрағына қоюға болмайды. Айыппұл 50 теңге.',
+      navZebra: 'Алда жаяу жүргіншілер өткелі, жылдамдықты азайт',
+      navMoped: 'Абай бол, оң жақтан мопедші шықты',
+      zebraFine: 'ЖАЯУ ЖҮРГІНШІ! АЙЫППҰЛ -40 ₸',
+      zebraGood: 'ЖАЯУ ЖҮРГІНШІНІ ӨТКІЗДІҢ! +15 ₸',
+      zebraCrash: 'Жаяу жүргіншілер өткелінде соқтығыс!',
+      mopedCrash: 'Мопедтегі курьер жолды кесіп өтті!',
+      challengeBtnText: '⚔️ Досыңа вызов тастау (сілтеме)'
+    }
+  };
+  function T(k) { return (I18N[currentLang] && I18N[currentLang][k] !== undefined) ? I18N[currentLang][k] : I18N.ru[k]; }
+
 
   const canvas = document.getElementById('gameCanvas');
   const minimapCanvas = document.getElementById('minimapCanvas');
   const mmCtx = minimapCanvas.getContext('2d');
   const flashOverlay = document.getElementById('flashOverlay');
+  const weatherOverlay = document.getElementById('weatherOverlay');
+  const rageToast = document.getElementById('rageToast');
 
   // UI refs
   const scoreText = document.getElementById('scoreText');
@@ -902,6 +1225,7 @@
 
   const authOverlay = document.getElementById('authOverlay');
   const startOverlay = document.getElementById('startOverlay');
+  const tuningOverlay = document.getElementById('tuningOverlay');
   const lbOverlay = document.getElementById('lbOverlay');
   const pauseOverlay = document.getElementById('pauseOverlay');
   const winOverlay = document.getElementById('winOverlay');
@@ -919,8 +1243,22 @@
   const profileNameText = document.getElementById('profileNameText');
   const profileSubText = document.getElementById('profileSubText');
   const openLbBtn = document.getElementById('openLbBtn');
-  const voiceTestBtn = document.getElementById('voiceTestBtn');
+  const hudLangBtn = document.getElementById('hudLangBtn');
+  const authLangBtn = document.getElementById('authLangBtn');
+  const menuLangBtn = document.getElementById('menuLangBtn');
+  const modeDailyBtn = document.getElementById('modeDailyBtn');
+  const weatherRow = document.getElementById('weatherRow');
+  const authChallengeBanner = document.getElementById('authChallengeBanner');
+  const menuChallengeBanner = document.getElementById('menuChallengeBanner');
+  const hudChallengePill = document.getElementById('hudChallengePill');
+  const winChallengeBtn = document.getElementById('winChallengeBtn');
+  const overChallengeBtn = document.getElementById('overChallengeBtn');
+  const openTuningBtn = document.getElementById('openTuningBtn');
   const logoutBtn = document.getElementById('logoutBtn');
+
+  const swatchRow = document.getElementById('swatchRow');
+  const plateListEl = document.getElementById('plateList');
+  const closeTuningBtn = document.getElementById('closeTuningBtn');
 
   const menuBest = document.getElementById('menuBest');
   const menuCoins = document.getElementById('menuCoins');
@@ -934,6 +1272,8 @@
   const streetListEl = document.getElementById('streetList');
   const carListEl = document.getElementById('carList');
 
+  const lbTabPlayers = document.getElementById('lbTabPlayers');
+  const lbTabDistricts = document.getElementById('lbTabDistricts');
   const lbSubtitle = document.getElementById('lbSubtitle');
   const lbList = document.getElementById('lbList');
   const closeLbBtn = document.getElementById('closeLbBtn');
@@ -944,6 +1284,7 @@
   const winParks = document.getElementById('winParks');
   const winCoins = document.getElementById('winCoins');
   const nextLevelBtn = document.getElementById('nextLevelBtn');
+  const winDownloadCardBtn = document.getElementById('winDownloadCardBtn');
   const winShareThreadsBtn = document.getElementById('winShareThreadsBtn');
   const winToMenuBtn = document.getElementById('winToMenuBtn');
 
@@ -961,6 +1302,7 @@
   const resumeBtn = document.getElementById('resumeBtn');
   const pauseToMenuBtn = document.getElementById('pauseToMenuBtn');
   const restartBtn = document.getElementById('restartBtn');
+  const overDownloadCardBtn = document.getElementById('overDownloadCardBtn');
   const shareThreadsBtn = document.getElementById('shareThreadsBtn');
   const overToMenuBtn = document.getElementById('overToMenuBtn');
 
@@ -974,7 +1316,7 @@
     {
       id: 'dostyk', name: 'пр. Достык', desc: 'Гост. Казахстан, КИМЭП, Dostyk Plaza',
       speedLimit: 60, skyHex: 0xf59e0b, fogHex: 0xd97706, ambientHex: 0xffe4b5, sunHex: 0xfff3d6,
-      roadHex: 0x334155, sidewalkHex: 0x94a3b8, busLane: true, baseSpeed: 28, spawnRate: 1.15, isNight: false, towerScale: 1.25,
+      roadHex: 0x334155, sidewalkHex: 0x94a3b8, busLane: true, baseSpeed: 27, spawnRate: 1.15, isNight: false, towerScale: 1.25,
       crossStreets: ['ул. Казыбек би', 'ул. Курмангазы', 'пр. Абая', 'ул. Сатпаева', 'ул. Жолдасбекова'],
       landmarks: [
         { name: 'Гостиница «Казахстан»', kind: 'hotelkz' },
@@ -986,7 +1328,7 @@
     {
       id: 'abay', name: 'пр. Абая', desc: 'Цирк, Satbayev Uni, Метро «Абая»',
       speedLimit: 60, skyHex: 0x38bdf8, fogHex: 0x7dd3fc, ambientHex: 0xe0f2fe, sunHex: 0xffffff,
-      roadHex: 0x374151, sidewalkHex: 0x9ca3af, busLane: true, baseSpeed: 28, spawnRate: 1.15, isNight: false, towerScale: 0.95,
+      roadHex: 0x374151, sidewalkHex: 0x9ca3af, busLane: true, baseSpeed: 27, spawnRate: 1.15, isNight: false, towerScale: 0.95,
       crossStreets: ['пр. Назарбаева', 'ул. Желтоксан', 'ул. Байтурсынова', 'ул. Ауэзова', 'ул. Розыбакиева'],
       landmarks: [
         { name: 'Алматинский Цирк', kind: 'circus' },
@@ -998,7 +1340,7 @@
     {
       id: 'alfarabi', name: 'пр. Аль Фараби', desc: 'КазНУ, Esentai Tower, Нурлы Тау (80)',
       speedLimit: 80, skyHex: 0x1e1b4b, fogHex: 0x312e81, ambientHex: 0x818cf8, sunHex: 0xc7d2fe,
-      roadHex: 0x1e293b, sidewalkHex: 0x475569, busLane: false, baseSpeed: 36, spawnRate: 0.98, isNight: true, towerScale: 1.0,
+      roadHex: 0x1e293b, sidewalkHex: 0x475569, busLane: false, baseSpeed: 35, spawnRate: 1.0, isNight: true, towerScale: 1.0,
       crossStreets: ['пр. Достык', 'пр. Назарбаева', 'ул. Сейфуллина', 'ул. Розыбакиева', 'ул. Навои'],
       landmarks: [
         { name: 'Esentai Tower', kind: 'esentai' },
@@ -1010,7 +1352,7 @@
     {
       id: 'tolebi', name: 'ул. Толе би', desc: 'КБТУ, КазНМУ, Арбат и старый центр',
       speedLimit: 60, skyHex: 0x60a5fa, fogHex: 0x93c5fd, ambientHex: 0xfef3c7, sunHex: 0xfffbeb,
-      roadHex: 0x3f3f46, sidewalkHex: 0xa8a29e, busLane: false, baseSpeed: 28, spawnRate: 1.05, isNight: false, towerScale: 0.85,
+      roadHex: 0x3f3f46, sidewalkHex: 0xa8a29e, busLane: false, baseSpeed: 27, spawnRate: 1.08, isNight: false, towerScale: 0.85,
       crossStreets: ['пр. Абылай хана', 'ул. Панфилова', 'ул. Желтоксан', 'ул. Масанчи', 'ул. Байзакова'],
       landmarks: [
         { name: 'КБТУ (KBTU)', kind: 'kbtu' },
@@ -1021,31 +1363,42 @@
     }
   ];
 
-  // 8 Almaty Campaign Levels!
   const LEVELS = [
-    { num: 1, title: 'Ур. 1: Новичок на Достык', streetId: 'dostyk', targetParks: 2, targetScore: 500, maxFines: 99, reward: 50, speedBoost: 0 },
-    { num: 2, title: 'Ур. 2: Абая без штрафов', streetId: 'abay', targetParks: 2, targetScore: 800, maxFines: 0, reward: 70, speedBoost: 1 },
-    { num: 3, title: 'Ур. 3: Час пик Толе би', streetId: 'tolebi', targetParks: 3, targetScore: 1100, maxFines: 99, reward: 90, speedBoost: 2 },
-    { num: 4, title: 'Ур. 4: Ночной Аль Фараби', streetId: 'alfarabi', targetParks: 3, targetScore: 1500, maxFines: 1, reward: 120, speedBoost: 2 },
-    { num: 5, title: 'Ур. 5: Профи на Достык', streetId: 'dostyk', targetParks: 4, targetScore: 2000, maxFines: 1, reward: 150, speedBoost: 4 },
-    { num: 6, title: 'Ур. 6: Гроза курьеров', streetId: 'abay', targetParks: 4, targetScore: 2600, maxFines: 1, reward: 180, speedBoost: 5 },
-    { num: 7, title: 'Ур. 7: Чистый центр', streetId: 'tolebi', targetParks: 5, targetScore: 3200, maxFines: 0, reward: 220, speedBoost: 6 },
-    { num: 8, title: 'Ур. 8: Легенда Алматы', streetId: 'alfarabi', targetParks: 6, targetScore: 4200, maxFines: 1, reward: 300, speedBoost: 8 }
+    { num: 1, title: 'Ур. 1: Новичок на Достык', streetId: 'dostyk', targetParks: 2, targetScore: 500, maxFines: 99, reward: 50 },
+    { num: 2, title: 'Ур. 2: Проспект Абая', streetId: 'abay', targetParks: 2, targetScore: 800, maxFines: 2, reward: 70 },
+    { num: 3, title: 'Ур. 3: Час пик Толе би', streetId: 'tolebi', targetParks: 3, targetScore: 1100, maxFines: 2, reward: 90 },
+    { num: 4, title: 'Ур. 4: Ночной Аль Фараби', streetId: 'alfarabi', targetParks: 3, targetScore: 1500, maxFines: 2, reward: 120 },
+    { num: 5, title: 'Ур. 5: Профи на Достык', streetId: 'dostyk', targetParks: 4, targetScore: 2000, maxFines: 2, reward: 150 },
+    { num: 6, title: 'Ур. 6: Гроза курьеров', streetId: 'abay', targetParks: 4, targetScore: 2600, maxFines: 1, reward: 180 },
+    { num: 7, title: 'Ур. 7: Чистый центр', streetId: 'tolebi', targetParks: 5, targetScore: 3200, maxFines: 1, reward: 220 },
+    { num: 8, title: 'Ур. 8: Легенда Алматы', streetId: 'alfarabi', targetParks: 6, targetScore: 4200, maxFines: 1, reward: 300 }
   ];
 
+  // Cult Almaty Cars + Mercedes W124 (Волчок)!
   const CARS = [
-    { id: 'camry70', name: 'Camry 70', sub: 'Белая классика Алматы', price: 0, color: 0xf8fafc, w: 1.9, h: 1.15, len: 4.1, steerSpeed: 12.5, armor: 0, scoreMult: 1.0 },
-    { id: 'priora', name: 'Priora БПАН', sub: 'Заниженная, резкий дрифт', price: 60, color: 0x18181b, w: 1.75, h: 0.95, len: 3.7, steerSpeed: 15.5, armor: 0, scoreMult: 1.2 },
-    { id: 'gelik', name: 'Гелик G63', sub: '1 броня + множитель x1.4', price: 140, color: 0x0f172a, w: 2.1, h: 1.55, len: 4.1, steerSpeed: 11.8, armor: 1, scoreMult: 1.4 },
-    { id: 'bus92', name: 'Автобус №92', sub: 'Сносит ямы, хардкор паркинг', price: 220, color: 0x0284c7, w: 2.35, h: 2.25, len: 6.4, steerSpeed: 10.2, armor: 1, scoreMult: 1.8 }
+    { id: 'camry70', name: 'Camry 70', sub: 'Классика Алматы', price: 0, color: '#f8fafc', w: 1.9, h: 1.15, len: 4.1, steerSpeed: 12.5, armor: 0, scoreMult: 1.0 },
+    { id: 'priora', name: 'Priora БПАН', sub: 'Заниженная, резкий дрифт', price: 60, color: '#18181b', w: 1.75, h: 0.95, len: 3.7, steerSpeed: 15.5, armor: 0, scoreMult: 1.2 },
+    { id: 'w124', name: 'Mercedes W124', sub: 'Легендарный «Волчок» + x1.3', price: 110, color: '#334155', w: 1.92, h: 1.12, len: 4.2, steerSpeed: 13.8, armor: 0, scoreMult: 1.3 },
+    { id: 'gelik', name: 'Гелик G63', sub: '1 броня + множитель x1.5', price: 160, color: '#0f172a', w: 2.1, h: 1.55, len: 4.1, steerSpeed: 11.8, armor: 1, scoreMult: 1.5 },
+    { id: 'bus92', name: 'Автобус №92', sub: 'Сносит ямы, хардкор x1.8', price: 220, color: '#0284c7', w: 2.35, h: 2.25, len: 6.4, steerSpeed: 10.2, armor: 1, scoreMult: 1.8 }
   ];
 
-  // ==================== ACCOUNTS & PER-PLAYER PROFILES ====================
+  const PAINT_COLORS = ['#f8fafc', '#18181b', '#64748b', '#dc2626', '#2563eb', '#059669', '#f59e0b'];
+
+  const PLATES = [
+    { id: '123 ABC 02', label: '123 ABC 02', sub: 'Стандарт Алматы', price: 0 },
+    { id: '020 ALA 02', label: '020 ALA 02', sub: 'Зеркальный 02', price: 40 },
+    { id: '777 VIP 02', label: '777 VIP 02', sub: 'Три семёрки', price: 90 },
+    { id: '001 KAZ 02', label: '001 KAZ 02', sub: 'Легендарный 001', price: 150 }
+  ];
+
+  // ==================== ACCOUNTS & PROFILES ====================
   const ACCOUNTS_KEY = 'almaty_parking_accounts_v2';
   const CURRENT_USER_KEY = 'almaty_parking_current_user_v2';
 
-  let authMode = 'register'; // register | login
-  let currentAccount = null; // active player profile object
+  let authMode = 'register';
+  let lbTab = 'players';
+  let currentAccount = null;
 
   function makeFreshProfile(nick, district, pin, isGuest) {
     return {
@@ -1060,17 +1413,32 @@
       selectedLevel: 1,
       unlockedCars: ['camry70'],
       selectedCar: 'camry70',
+      customColor: '',
+      tinted: false,
+      unlockedPlates: ['123 ABC 02'],
+      selectedPlate: '123 ABC 02',
+      selectedWeather: 'auto',
+      dailyBestDate: '',
+      dailyBestScore: 0,
       selectedStreet: 'dostyk',
-      playStyle: 'levels', // levels | arcade | free
+      playStyle: 'levels',
       muted: false
     };
   }
 
+  function ensureProfileDefaults(acc) {
+    if (!Array.isArray(acc.unlockedCars)) acc.unlockedCars = ['camry70'];
+    if (!Array.isArray(acc.unlockedPlates)) acc.unlockedPlates = ['123 ABC 02'];
+    if (!acc.selectedPlate) acc.selectedPlate = '123 ABC 02';
+    if (!acc.selectedWeather) acc.selectedWeather = 'auto';
+    if (acc.dailyBestScore === undefined) acc.dailyBestScore = 0;
+    if (typeof acc.tinted !== 'boolean') acc.tinted = false;
+    if (typeof acc.customColor !== 'string') acc.customColor = '';
+    return acc;
+  }
+
   function loadAllLocalAccounts() {
-    try {
-      const raw = localStorage.getItem(ACCOUNTS_KEY);
-      if (raw) return JSON.parse(raw) || {};
-    } catch (e) {}
+    try { const raw = localStorage.getItem(ACCOUNTS_KEY); if (raw) return JSON.parse(raw) || {}; } catch (e) {}
     return {};
   }
 
@@ -1095,22 +1463,10 @@
     try {
       await fetch(`${SUPABASE_URL}/rest/v1/players`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'apikey': SUPABASE_ANON_KEY,
-          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-          'Prefer': 'resolution=merge-duplicates'
-        },
+        headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}`, 'Prefer': 'resolution=merge-duplicates' },
         body: JSON.stringify({
-          nick_key: acc.nick.toLowerCase(),
-          nick: acc.nick,
-          district: acc.district,
-          pin: acc.pin,
-          best_score: Math.floor(acc.best),
-          coins: acc.coins,
-          max_level: acc.maxLevel,
-          total_parks: acc.totalParks,
-          unlocked_cars: acc.unlockedCars
+          nick_key: acc.nick.toLowerCase(), nick: acc.nick, district: acc.district, pin: acc.pin,
+          best_score: Math.floor(acc.best), coins: acc.coins, max_level: acc.maxLevel, total_parks: acc.totalParks, unlocked_cars: acc.unlockedCars
         })
       });
     } catch (e) {}
@@ -1119,8 +1475,7 @@
   async function fetchCloudProfile(nickKey, pin) {
     if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return null;
     try {
-      const url = `${SUPABASE_URL}/rest/v1/players?nick_key=eq.${encodeURIComponent(nickKey)}&select=*`;
-      const resp = await fetch(url, {
+      const resp = await fetch(`${SUPABASE_URL}/rest/v1/players?nick_key=eq.${encodeURIComponent(nickKey)}&select=*`, {
         headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` }
       });
       if (!resp.ok) return null;
@@ -1128,152 +1483,205 @@
       if (!rows || !rows.length) return null;
       const r = rows[0];
       if (r.pin !== pin) return 'WRONG_PIN';
-      return {
-        nick: r.nick,
-        district: r.district || 'Медеуский',
-        pin: r.pin,
-        isGuest: false,
-        best: r.best_score || 0,
-        coins: r.coins || 0,
-        totalParks: r.total_parks || 0,
-        maxLevel: r.max_level || 1,
-        selectedLevel: r.max_level || 1,
+      return ensureProfileDefaults({
+        nick: r.nick, district: r.district || 'Медеуский', pin: r.pin, isGuest: false,
+        best: r.best_score || 0, coins: r.coins || 0, totalParks: r.total_parks || 0,
+        maxLevel: r.max_level || 1, selectedLevel: r.max_level || 1,
         unlockedCars: Array.isArray(r.unlocked_cars) ? r.unlocked_cars : ['camry70'],
-        selectedCar: 'camry70',
-        selectedStreet: 'dostyk',
-        playStyle: 'levels',
-        muted: false
-      };
-    } catch (e) {
-      return null;
-    }
+        selectedCar: 'camry70', selectedStreet: 'dostyk', playStyle: 'levels', muted: false
+      });
+    } catch (e) { return null; }
   }
 
-  async function openLeaderboard() {
-    lbList.innerHTML = '<div class="lb-row"><span>Загружаю рейтинг...</span></div>';
-    lbOverlay.classList.remove('hidden');
+  async function renderLeaderboard() {
+    lbTabPlayers.classList.toggle('selected', lbTab === 'players');
+    lbTabDistricts.classList.toggle('selected', lbTab === 'districts');
+    lbList.innerHTML = '<div class="lb-row"><span>Загружаю...</span></div>';
 
     let entries = [];
     if (SUPABASE_URL && SUPABASE_ANON_KEY) {
       try {
-        const resp = await fetch(`${SUPABASE_URL}/rest/v1/players?select=nick,district,best_score,max_level&order=best_score.desc&limit=20`, {
+        const resp = await fetch(`${SUPABASE_URL}/rest/v1/players?select=nick,district,best_score,max_level&order=best_score.desc&limit=50`, {
           headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` }
         });
         if (resp.ok) {
           const rows = await resp.json();
-          entries = rows.map(r => ({ nick: r.nick, district: r.district, best: r.best_score || 0, level: r.max_level || 1 }));
-          lbSubtitle.textContent = 'Глобальный онлайн рейтинг всех игроков Алматы (Supabase).';
+          entries = rows.map(r => ({ nick: r.nick, district: r.district || 'Алматы', best: r.best_score || 0, level: r.max_level || 1 }));
         }
       } catch (e) {}
     }
 
     if (!entries.length) {
       const map = loadAllLocalAccounts();
-      entries = Object.values(map).map(a => ({
-        nick: a.nick,
-        district: a.district,
-        best: Math.floor(a.best || 0),
-        level: a.maxLevel || 1
-      }));
+      entries = Object.values(map).map(a => ({ nick: a.nick, district: a.district || 'Алматы', best: Math.floor(a.best || 0), level: a.maxLevel || 1 }));
       if (currentAccount && currentAccount.isGuest) {
         entries.push({ nick: currentAccount.nick, district: currentAccount.district, best: Math.floor(currentAccount.best), level: currentAccount.maxLevel });
       }
       entries.sort((a, b) => b.best - a.best);
-      lbSubtitle.textContent = 'Локальный рейтинг профилей на устройстве (для глобального топа подключи бесплатный Supabase в README).';
     }
 
     lbList.innerHTML = '';
-    if (!entries.length) {
-      lbList.innerHTML = '<div class="lb-row"><span>Пока нет рекордов. Пройди первый уровень!</span></div>';
-      return;
+    if (lbTab === 'players') {
+      lbSubtitle.textContent = 'Топ водителей по лучшему счёту и уровню.';
+      if (!entries.length) { lbList.innerHTML = '<div class="lb-row"><span>Пока нет рекордов!</span></div>'; return; }
+      entries.slice(0, 15).forEach((item, idx) => {
+        const row = document.createElement('div');
+        const isMe = currentAccount && item.nick.toLowerCase() === currentAccount.nick.toLowerCase();
+        row.className = 'lb-row' + (isMe ? ' me' : '');
+        const medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `${idx + 1}.`));
+        row.innerHTML = `<div><b>${medal} ${item.nick}</b> <span style="color:#94a3b8;font-size:10.5px">(${item.district})</span></div><div><span style="color:#4ade80;font-weight:800">Ур.${item.level}</span> • <b>${item.best}</b></div>`;
+        lbList.appendChild(row);
+      });
+    } else {
+      lbSubtitle.textContent = 'Суммарные очки всех водителей по районам Алматы!';
+      const sums = {};
+      entries.forEach(e => { sums[e.district] = (sums[e.district] || 0) + e.best; });
+      const ranked = Object.entries(sums).sort((a, b) => b[1] - a[1]);
+      if (!ranked.length) { lbList.innerHTML = '<div class="lb-row"><span>Пока нет данных по районам!</span></div>'; return; }
+      ranked.forEach(([dist, total], idx) => {
+        const row = document.createElement('div');
+        const isMyDist = currentAccount && currentAccount.district === dist;
+        row.className = 'lb-row' + (isMyDist ? ' me' : '');
+        const medal = idx === 0 ? '🏆' : `${idx + 1}.`;
+        row.innerHTML = `<div><b>${medal} ${dist}</b></div><div><b>${total}</b> очков</div>`;
+        lbList.appendChild(row);
+      });
     }
-
-    entries.slice(0, 15).forEach((item, idx) => {
-      const row = document.createElement('div');
-      const isMe = currentAccount && item.nick.toLowerCase() === currentAccount.nick.toLowerCase();
-      row.className = 'lb-row' + (isMe ? ' me' : '');
-      const medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `${idx + 1}.`));
-      row.innerHTML = `<div><b>${medal} ${item.nick}</b> <span style="color:#94a3b8;font-size:10.5px">(${item.district})</span></div><div><span style="color:#4ade80;font-weight:800">Ур.${item.level}</span> • <b>${item.best}</b></div>`;
-      lbList.appendChild(row);
-    });
   }
 
   // ==================== AUDIO + VOICE NAVIGATOR ====================
   let audioCtx = null;
   function ensureAudio() {
     if (currentAccount && currentAccount.muted) return null;
-    if (!audioCtx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) audioCtx = new AC();
-    }
+    if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
     if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     return audioCtx;
   }
 
   function playTone(freq, dur, type, vol, slideTo) {
-    const ac = ensureAudio();
-    if (!ac) return;
+    const ac = ensureAudio(); if (!ac) return;
     try {
-      const now = ac.currentTime;
-      const osc = ac.createOscillator();
-      const gain = ac.createGain();
-      osc.type = type || 'sine';
-      osc.frequency.setValueAtTime(freq, now);
+      const now = ac.currentTime; const osc = ac.createOscillator(); const gain = ac.createGain();
+      osc.type = type || 'sine'; osc.frequency.setValueAtTime(freq, now);
       if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
-      gain.gain.setValueAtTime(vol || 0.12, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-      osc.connect(gain);
-      gain.connect(ac.destination);
-      osc.start(now);
-      osc.stop(now + dur);
+      gain.gain.setValueAtTime(vol || 0.12, now); gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain); gain.connect(ac.destination); osc.start(now); osc.stop(now + dur);
     } catch (e) {}
   }
 
-  function sfxPark(c) {
-    const base = 440 + Math.min(c, 6) * 55;
-    playTone(base, 0.12, 'triangle', 0.16, base * 1.25);
-    setTimeout(() => playTone(base * 1.5, 0.18, 'triangle', 0.15, base * 1.8), 75);
-  }
-  function sfxWin() {
-    playTone(523, 0.14, 'triangle', 0.16);
-    setTimeout(() => playTone(659, 0.14, 'triangle', 0.16), 120);
-    setTimeout(() => playTone(784, 0.25, 'triangle', 0.18), 240);
-  }
+  function sfxPark(c) { const b = 440 + Math.min(c, 6) * 55; playTone(b, 0.12, 'triangle', 0.16, b * 1.25); setTimeout(() => playTone(b * 1.5, 0.18, 'triangle', 0.15, b * 1.8), 75); }
+  function sfxWin() { playTone(523, 0.14, 'triangle', 0.16); setTimeout(() => playTone(659, 0.14, 'triangle', 0.16), 120); setTimeout(() => playTone(784, 0.25, 'triangle', 0.18), 240); }
   function sfxDrift() { playTone(165, 0.14, 'sawtooth', 0.06, 90); }
   function sfxNearMiss() { playTone(620, 0.09, 'square', 0.07, 840); }
   function sfxArmorHit() { playTone(150, 0.22, 'sawtooth', 0.16, 65); }
-  function sfxCrash() {
-    playTone(130, 0.35, 'sawtooth', 0.2, 35);
-    setTimeout(() => playTone(85, 0.3, 'square', 0.14, 28), 60);
-  }
+  function sfxCrash() { playTone(130, 0.35, 'sawtooth', 0.2, 35); setTimeout(() => playTone(85, 0.3, 'square', 0.14, 28), 60); }
   function sfxCoin() { playTone(880, 0.09, 'sine', 0.12, 1380); }
-  function sfxSiren() {
-    playTone(680, 0.16, 'sawtooth', 0.12, 920);
-    setTimeout(() => playTone(920, 0.18, 'sawtooth', 0.12, 620), 160);
-  }
-  function sfxRadarPing(urgent) {
-    if (urgent) {
-      playTone(1040, 0.09, 'square', 0.12);
-      setTimeout(() => playTone(1040, 0.09, 'square', 0.12), 115);
-      setTimeout(() => playTone(1320, 0.12, 'square', 0.13), 230);
+  function sfxSiren() { playTone(680, 0.16, 'sawtooth', 0.12, 920); setTimeout(() => playTone(920, 0.18, 'sawtooth', 0.12, 620), 160); }
+
+  function sfxHorn(kind) {
+    ensureAudio();
+    if (!audioCtx || (currentAccount && currentAccount.muted)) return;
+    if (kind === 'moped') {
+      playTone(880, 0.11, 'square', 0.13, 860);
+      setTimeout(() => playTone(920, 0.14, 'square', 0.13, 900), 130);
     } else {
-      playTone(780, 0.09, 'sine', 0.11);
-      setTimeout(() => playTone(980, 0.11, 'sine', 0.11), 110);
+      // Classic loud dual-tone Almaty car horn!
+      playTone(345, 0.24, 'sawtooth', 0.14, 340);
+      playTone(435, 0.24, 'sawtooth', 0.13, 430);
+      setTimeout(() => {
+        playTone(345, 0.30, 'sawtooth', 0.15, 340);
+        playTone(435, 0.30, 'sawtooth', 0.14, 430);
+      }, 280);
     }
+  }
+
+  const RAGE_LINES = {
+    ru: {
+      slow: [
+        'Эй, братан, газуй давай! Чё встал посреди дороги?!',
+        'Би-бип! Куда ползёшь как черепаха, пробка из-за тебя!',
+        'Блин, да едь уже, на работу опаздываю, ё-моё!',
+        'Алло, гараж! Права купил, а ездить не купил?!',
+        'Чё тупишь, братишка?! Вся Аль-Фараби за тобой стоит!'
+      ],
+      cutoff: [
+        'Ты чё творишь, дурак?! В зеркала смотри, бляха!',
+        'Ойбай, чуть не снёс! Куда прёшь, баран?!',
+        'Эй, дядя, ты вообще обалдел так подрезать?!',
+        'Твою налево, тормози! Куда летишь как сумасшедший?!',
+        'На курьера прёшь, совсем офигел что ли?!'
+      ],
+      violation: [
+        'Вот наглец, вообще без тормозов гоняет!',
+        'Совсем совесть потерял, по правилам езди, ё-моё!',
+        'Куда прёшь на красный?! Щас тебе Сергек прилетит!'
+      ]
+    },
+    kz: {
+      slow: [
+        'Ей, бауырым, газ басшы! Жолдың ортасында не тұрсың?!',
+        'Қайда жорғалап барасың?! Артта пробка жиналды ғой!',
+        'Жүрсейші енді, жұмысқа кешіктім ғой, ойбай!',
+        'Праваны сатып алғансың ба?! Газды бас!'
+      ],
+      cutoff: [
+        'Ей, ақымақ, айнаға қарасайшы! Сәл қалды ғой!',
+        'Қайда айдап барасың, жындысың ба?!',
+        'Ойбай, басып кете жаздадың ғой, абайласай!',
+        'Не істеп жатырсың?! Жол ережесін білесің бе?!'
+      ],
+      violation: [
+        'Ұят жоқ екен, қызылға өтіп кетті ғой!',
+        'Ереже бұзбасайшы, қазір Сергек түсіріп алады!',
+        'Жынды сияқты айдайды екен, тоқта!'
+      ]
+    }
+  };
+
+  let lastRageAt = 0;
+  let rageTimer = null;
+  function triggerRoadRage(type, hornKind) {
+    const now = performance.now();
+    if (now - lastRageAt < 3800) return;
+    lastRageAt = now;
+    sfxHorn(hornKind || 'car');
+    haptic('light');
+    const pool = (RAGE_LINES[currentLang] && RAGE_LINES[currentLang][type]) ? RAGE_LINES[currentLang][type] : RAGE_LINES.ru.slow;
+    const line = pool[Math.floor(Math.random() * pool.length)];
+    rageToast.textContent = `🤬 ${line}`;
+    rageToast.classList.add('show');
+    clearTimeout(rageTimer);
+    rageTimer = setTimeout(() => rageToast.classList.remove('show'), 2800);
+
+    if ((currentAccount && currentAccount.muted) || !('speechSynthesis' in window)) return;
+    try {
+      loadVoices();
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(line);
+      u.lang = currentLang === 'kz' ? 'kk-KZ' : 'ru-RU';
+      u.rate = 1.15 + Math.random() * 0.1;
+      u.pitch = 0.85 + Math.random() * 0.32;
+      u.volume = 1.0;
+      if (currentLang === 'kz') {
+        const kzV = (window.speechSynthesis.getVoices() || []).find(v => (v.lang || '').toLowerCase().startsWith('kk'));
+        if (kzV) u.voice = kzV; else if (cachedRuVoice) { u.lang = 'ru-RU'; u.voice = cachedRuVoice; }
+      } else if (cachedRuVoice) { u.voice = cachedRuVoice; }
+      lastSpeakAt = now;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  function sfxRadarPing(urgent) {
+    if (urgent) { playTone(1040, 0.09, 'square', 0.12); setTimeout(() => playTone(1320, 0.12, 'square', 0.13), 120); }
+    else { playTone(780, 0.09, 'sine', 0.11); setTimeout(() => playTone(980, 0.11, 'sine', 0.11), 110); }
   }
 
   let cachedRuVoice = null;
   function loadVoices() {
     if (!('speechSynthesis' in window)) return;
-    try {
-      const list = window.speechSynthesis.getVoices() || [];
-      cachedRuVoice = list.find(v => (v.lang || '').toLowerCase().startsWith('ru')) || null;
-    } catch (e) {}
+    try { const list = window.speechSynthesis.getVoices() || []; cachedRuVoice = list.find(v => (v.lang || '').toLowerCase().startsWith('ru')) || null; } catch (e) {}
   }
-  if ('speechSynthesis' in window) {
-    loadVoices();
-    try { window.speechSynthesis.onvoiceschanged = loadVoices; } catch (e) {}
-  }
+  if ('speechSynthesis' in window) { loadVoices(); try { window.speechSynthesis.onvoiceschanged = loadVoices; } catch (e) {} }
 
   let lastSpeakAt = 0;
   let radarTimer = null;
@@ -1282,7 +1690,7 @@
     if (showRadarIcon) {
       radarDot.classList.add('active');
       clearTimeout(radarTimer);
-      radarTimer = setTimeout(() => radarDot.classList.remove('active'), 2800);
+      radarTimer = setTimeout(() => radarDot.classList.remove('active'), 2600);
       sfxRadarPing(!!urgent);
     }
     const now = performance.now();
@@ -1291,72 +1699,130 @@
     if ('speechSynthesis' in window) {
       lastSpeakAt = now;
       try {
-        loadVoices();
-        window.speechSynthesis.cancel();
+        loadVoices(); window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(speechText);
-        u.lang = 'ru-RU';
-        if (cachedRuVoice) u.voice = cachedRuVoice;
-        u.rate = 1.08;
-        u.volume = 1.0;
+        u.lang = currentLang === 'kz' ? 'kk-KZ' : 'ru-RU'; u.rate = 1.08; u.volume = 1.0;
+        if (currentLang === 'kz') {
+          const kzV = (window.speechSynthesis.getVoices() || []).find(v => (v.lang || '').toLowerCase().startsWith('kk'));
+          if (kzV) u.voice = kzV; else if (cachedRuVoice) { u.lang = 'ru-RU'; u.voice = cachedRuVoice; }
+        } else if (cachedRuVoice) { u.voice = cachedRuVoice; }
         window.speechSynthesis.speak(u);
       } catch (e) {}
     }
   }
 
   let toastTimer = null;
-  function showToast(msg) {
-    toastEl.textContent = msg;
-    toastEl.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2300);
-  }
-
+  function showToast(msg) { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2300); }
   let floatTimer = null;
-  function showFloat(msg, color) {
-    floatingMsg.textContent = msg;
-    floatingMsg.style.color = color || '#4ade80';
-    floatingMsg.classList.add('show');
-    clearTimeout(floatTimer);
-    floatTimer = setTimeout(() => floatingMsg.classList.remove('show'), 1000);
-  }
-
-  function triggerRedFlash() {
-    flashOverlay.style.opacity = '1';
-    setTimeout(() => { flashOverlay.style.opacity = '0'; }, 240);
-  }
-
+  function showFloat(msg, color) { floatingMsg.textContent = msg; floatingMsg.style.color = color || '#4ade80'; floatingMsg.classList.add('show'); clearTimeout(floatTimer); floatTimer = setTimeout(() => floatingMsg.classList.remove('show'), 1050); }
+  function triggerRedFlash() { flashOverlay.style.opacity = '1'; setTimeout(() => { flashOverlay.style.opacity = '0'; }, 240); }
   function clamp(v, mn, mx) { return Math.max(mn, Math.min(mx, v)); }
   function getStreet(id) { return STREETS.find(s => s.id === id) || STREETS[0]; }
   function getCar(id) { return CARS.find(c => c.id === id) || CARS[0]; }
   function getLevel(num) { return LEVELS.find(l => l.num === num) || LEVELS[0]; }
 
   function makeSignTexture(lines, bgColor, textColor, borderColor, w, h) {
-    const c = document.createElement('canvas');
-    c.width = w || 512;
-    c.height = h || 128;
+    const c = document.createElement('canvas'); c.width = w || 512; c.height = h || 128;
     const x = c.getContext('2d');
-    x.fillStyle = bgColor || '#0f172a';
-    x.fillRect(0, 0, c.width, c.height);
-    if (borderColor) {
-      x.strokeStyle = borderColor;
-      x.lineWidth = 10;
-      x.strokeRect(5, 5, c.width - 10, c.height - 10);
+    x.fillStyle = bgColor || '#0f172a'; x.fillRect(0, 0, c.width, c.height);
+    if (borderColor) { x.strokeStyle = borderColor; x.lineWidth = 10; x.strokeRect(5, 5, c.width - 10, c.height - 10); }
+    x.fillStyle = textColor || '#ffffff'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    if (lines.length === 1) { x.font = '900 42px Inter, Arial, sans-serif'; x.fillText(lines[0], c.width / 2, c.height / 2); }
+    else { x.font = '900 32px Inter, Arial, sans-serif'; x.fillText(lines[0], c.width / 2, c.height * 0.34); x.font = '700 24px Inter, Arial, sans-serif'; x.fillText(lines[1], c.width / 2, c.height * 0.70); }
+    const tex = new THREE.CanvasTexture(c); tex.needsUpdate = true; return tex;
+  }
+
+  function makePlateTexture(plateText) {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 64;
+    const x = c.getContext('2d');
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, 256, 64);
+    x.strokeStyle = '#0f172a'; x.lineWidth = 6; x.strokeRect(3, 3, 250, 58);
+    // KZ blue band on left
+    x.fillStyle = '#0284c7'; x.fillRect(6, 6, 32, 52);
+    x.fillStyle = '#facc15'; x.font = '900 14px Arial'; x.textAlign = 'center'; x.fillText('KZ', 22, 40);
+    x.fillStyle = '#0f172a'; x.font = '900 30px monospace'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(plateText || '123 ABC 02', 148, 34);
+    const tex = new THREE.CanvasTexture(c); tex.needsUpdate = true; return tex;
+  }
+
+  // ==================== PNG RECORD CARD DOWNLOAD FOR THREADS / STORIES ====================
+  function downloadRecordCard() {
+    if (!currentAccount) return;
+    const c = document.createElement('canvas');
+    c.width = 1080; c.height = 1350;
+    const x = c.getContext('2d');
+
+    const grad = x.createLinearGradient(0, 0, 0, 1350);
+    grad.addColorStop(0, '#0f172a');
+    grad.addColorStop(0.55, '#1e293b');
+    grad.addColorStop(1, '#052e16');
+    x.fillStyle = grad; x.fillRect(0, 0, 1080, 1350);
+
+    // Decorative Almaty mountain peaks
+    x.fillStyle = 'rgba(56, 189, 248, 0.14)';
+    x.beginPath(); x.moveTo(0, 520); x.lineTo(240, 260); x.lineTo(480, 460); x.lineTo(740, 210); x.lineTo(1080, 500); x.lineTo(1080, 620); x.lineTo(0, 620); x.closePath(); x.fill();
+
+    // Header badge
+    x.fillStyle = '#22c55e'; x.fillRect(90, 90, 440, 56);
+    x.fillStyle = '#052e16'; x.font = '900 28px Inter, Arial, sans-serif'; x.textAlign = 'left';
+    x.fillText('АЛМАТЫ 3D • ЧАС ПИК', 118, 128);
+
+    x.fillStyle = '#ffffff'; x.font = '900 68px Inter, Arial, sans-serif';
+    x.fillText('ПАРКОВКА', 90, 250);
+    x.fillText('В АЛМАТЫ', 90, 330);
+
+    // Player & District
+    x.fillStyle = '#38bdf8'; x.font = '800 40px Inter, Arial, sans-serif';
+    x.fillText(`@${currentAccount.nick}`, 90, 430);
+    x.fillStyle = '#cbd5e1'; x.font = '700 32px Inter, Arial, sans-serif';
+    x.fillText(`${currentAccount.district} район • ${currentStreet.name}`, 90, 485);
+
+    // Car & KZ 02 Plate box
+    x.fillStyle = 'rgba(15, 23, 42, 0.85)'; x.fillRect(90, 550, 900, 170);
+    x.strokeStyle = 'rgba(148, 163, 184, 0.35)'; x.lineWidth = 3; x.strokeRect(90, 550, 900, 170);
+    x.fillStyle = '#94a3b8'; x.font = '700 24px Inter, Arial, sans-serif'; x.fillText('АВТО И НОМЕР', 130, 600);
+    x.fillStyle = '#f8fafc'; x.font = '900 42px Inter, Arial, sans-serif'; x.fillText(currentCar.name, 130, 665);
+
+    // Draw KZ license plate on right
+    x.fillStyle = '#ffffff'; x.fillRect(620, 600, 330, 80);
+    x.fillStyle = '#0284c7'; x.fillRect(620, 600, 46, 80);
+    x.fillStyle = '#facc15'; x.font = '900 20px Arial'; x.fillText('KZ', 630, 648);
+    x.fillStyle = '#0f172a'; x.font = '900 36px monospace'; x.fillText(currentAccount.selectedPlate, 682, 652);
+
+    // Stats cards
+    const stats = [
+      { lbl: 'СЧЁТ ЗАЕЗДА', val: `${Math.floor(score)}`, col: '#ffffff' },
+      { lbl: 'ПАРКОВОК', val: `${parksCount}`, col: '#4ade80' },
+      { lbl: 'ШТРАФОВ СЕРГЕК', val: `${finesCount}`, col: finesCount === 0 ? '#38bdf8' : '#f87171' }
+    ];
+    stats.forEach((st, idx) => {
+      const bx = 90 + idx * 310;
+      x.fillStyle = 'rgba(15, 23, 42, 0.88)'; x.fillRect(bx, 765, 280, 210);
+      x.strokeStyle = 'rgba(148, 163, 184, 0.25)'; x.strokeRect(bx, 765, 280, 210);
+      x.fillStyle = st.col; x.font = '900 62px Inter, Arial, sans-serif'; x.textAlign = 'center';
+      x.fillText(st.val, bx + 140, 865);
+      x.fillStyle = '#94a3b8'; x.font = '700 22px Inter, Arial, sans-serif';
+      x.fillText(st.lbl, bx + 140, 930);
+    });
+
+    // Level & Challenge footer
+    x.textAlign = 'left';
+    x.fillStyle = '#fde68a'; x.font = '800 36px Inter, Arial, sans-serif';
+    x.fillText(`Открытый уровень: ${currentAccount.maxLevel} из ${LEVELS.length}`, 90, 1080);
+    x.fillStyle = '#e2e8f0'; x.font = '700 30px Inter, Arial, sans-serif';
+    x.fillText('Сможешь проехать по Достык и Абая лучше?', 90, 1150);
+    x.fillStyle = '#4ade80'; x.font = '800 26px Inter, Arial, sans-serif';
+    x.fillText('almaty-parking • Парковка в час пик: Алматы', 90, 1255);
+
+    try {
+      const link = document.createElement('a');
+      link.download = `almaty_record_${currentAccount.nick}.png`;
+      link.href = c.toDataURL('image/png');
+      link.click();
+      showToast('Карточка рекорда скачана! Кидай в Threads');
+    } catch (e) {
+      showToast('Не удалось скачать в предпросмотре, сработает на сайте!');
     }
-    x.fillStyle = textColor || '#ffffff';
-    x.textAlign = 'center';
-    x.textBaseline = 'middle';
-    if (lines.length === 1) {
-      x.font = '900 44px Inter, Arial, sans-serif';
-      x.fillText(lines[0], c.width / 2, c.height / 2);
-    } else {
-      x.font = '900 34px Inter, Arial, sans-serif';
-      x.fillText(lines[0], c.width / 2, c.height * 0.34);
-      x.font = '700 26px Inter, Arial, sans-serif';
-      x.fillText(lines[1], c.width / 2, c.height * 0.70);
-    }
-    const tex = new THREE.CanvasTexture(c);
-    tex.needsUpdate = true;
-    return tex;
   }
 
   // ==================== THREE.JS 3D WORLD ====================
@@ -1366,11 +1832,8 @@
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(62, 1, 0.5, 420);
 
-  const ambientLight = new THREE.AmbientLight(0xffffff, 0.74);
-  scene.add(ambientLight);
-  const sunLight = new THREE.DirectionalLight(0xffffff, 0.92);
-  sunLight.position.set(35, 65, 30);
-  scene.add(sunLight);
+  const ambientLight = new THREE.AmbientLight(0xffffff, 0.74); scene.add(ambientLight);
+  const sunLight = new THREE.DirectionalLight(0xffffff, 0.92); sunLight.position.set(35, 65, 30); scene.add(sunLight);
 
   const LANE_XS = [-4.2, 0, 4.2];
   const ROAD_LEFT = -6.3;
@@ -1382,10 +1845,7 @@
   const roadGroup = new THREE.Group();
   const propsGroup = new THREE.Group();
   const dynamicGroup = new THREE.Group();
-  scene.add(envGroup);
-  scene.add(roadGroup);
-  scene.add(propsGroup);
-  scene.add(dynamicGroup);
+  scene.add(envGroup); scene.add(roadGroup); scene.add(propsGroup); scene.add(dynamicGroup);
 
   let playerMesh = null;
   let armorRingMesh = null;
@@ -1398,36 +1858,27 @@
 
   const parkingArchTex = makeSignTexture(['МЕСТО ПАРКОВКИ', '▼ ЗАЕЗЖАЙ СЮДА ▼'], '#052e16', '#86efac', '#22c55e', 512, 160);
   const parkingFloorTex = makeSignTexture(['МЕСТО', 'ПАРКОВКИ'], '#14532d', '#bbf7d0', '#4ade80', 256, 256);
+  const disabledArchTex = makeSignTexture(['♿ ДЛЯ ИНВАЛИДОВ', 'НЕ ПАРКОВАТЬ! ШТРАФ'], '#1e3a8a', '#bfdbfe', '#3b82f6', 512, 160);
+  const disabledFloorTex = makeSignTexture(['♿', 'ШТРАФ'], '#1d4ed8', '#ffffff', '#93c5fd', 256, 256);
+  const busStopSignTex = makeSignTexture(['ОСТАНОВКА', 'АВТОБУС / ТАКСИ'], '#0f172a', '#fde047', '#facc15', 384, 128);
   const sergekTex = makeSignTexture(['СЕРГЕК КАМЕРА', 'КОНТРОЛЬ СКОРОСТИ'], '#450a0a', '#fecaca', '#ef4444', 512, 140);
 
   function buildHorizonMountains() {
     envGroup.clear();
     const mountainGroup = new THREE.Group();
     const peakConfigs = [
-      { x: -95, z: -260, r: 58, h: 68, snow: 0.42 },
-      { x: -45, z: -280, r: 66, h: 92, snow: 0.46 },
-      { x: 10, z: -295, r: 74, h: 106, snow: 0.48 },
-      { x: 68, z: -275, r: 64, h: 86, snow: 0.44 },
-      { x: 120, z: -255, r: 55, h: 64, snow: 0.40 }
+      { x: -95, z: -260, r: 58, h: 68, snow: 0.42 }, { x: -45, z: -280, r: 66, h: 92, snow: 0.46 },
+      { x: 10, z: -295, r: 74, h: 106, snow: 0.48 }, { x: 68, z: -275, r: 64, h: 86, snow: 0.44 }, { x: 120, z: -255, r: 55, h: 64, snow: 0.40 }
     ];
     const rockMat = new THREE.MeshLambertMaterial({ color: 0x475569 });
     const snowMat = new THREE.MeshLambertMaterial({ color: 0xf8fafc });
-
     peakConfigs.forEach(p => {
-      const base = new THREE.Mesh(new THREE.ConeGeometry(p.r, p.h, 6), rockMat);
-      base.position.set(p.x, p.h * 0.5 - 4, p.z);
-      mountainGroup.add(base);
+      const base = new THREE.Mesh(new THREE.ConeGeometry(p.r, p.h, 6), rockMat); base.position.set(p.x, p.h * 0.5 - 4, p.z); mountainGroup.add(base);
       const capH = p.h * p.snow;
-      const cap = new THREE.Mesh(new THREE.ConeGeometry(p.r * p.snow * 1.02, capH, 6), snowMat);
-      cap.position.set(p.x, p.h - capH * 0.5 - 3.8, p.z);
-      mountainGroup.add(cap);
+      const cap = new THREE.Mesh(new THREE.ConeGeometry(p.r * p.snow * 1.02, capH, 6), snowMat); cap.position.set(p.x, p.h - capH * 0.5 - 3.8, p.z); mountainGroup.add(cap);
     });
-
     kokTobeGroup = new THREE.Group();
-    const hill = new THREE.Mesh(new THREE.ConeGeometry(46, 36, 8), new THREE.MeshLambertMaterial({ color: 0x15803d }));
-    hill.position.set(52, 14, -190);
-    kokTobeGroup.add(hill);
-
+    const hill = new THREE.Mesh(new THREE.ConeGeometry(46, 36, 8), new THREE.MeshLambertMaterial({ color: 0x15803d })); hill.position.set(52, 14, -190); kokTobeGroup.add(hill);
     const tx = 52, tz = -190;
     const whiteMat = new THREE.MeshLambertMaterial({ color: 0xf1f5f9 });
     const redMat = new THREE.MeshLambertMaterial({ color: 0xdc2626 });
@@ -1435,7 +1886,6 @@
     const pod1 = new THREE.Mesh(new THREE.CylinderGeometry(3.5, 3.0, 3.5, 10), whiteMat); pod1.position.set(tx, 50, tz); kokTobeGroup.add(pod1);
     const pod2 = new THREE.Mesh(new THREE.CylinderGeometry(2.8, 2.5, 3.0, 10), redMat); pod2.position.set(tx, 57, tz); kokTobeGroup.add(pod2);
     const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.7, 18, 6), redMat); spire.position.set(tx, 74, tz); kokTobeGroup.add(spire);
-
     mountainGroup.add(kokTobeGroup);
     envGroup.add(mountainGroup);
   }
@@ -1443,25 +1893,15 @@
   function buildRoad() {
     roadGroup.clear();
     roadDashedLines = [];
-
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(360, 420), new THREE.MeshLambertMaterial({ color: 0x1e293b }));
-    ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.08, -140); roadGroup.add(ground);
-
-    roadSurfaceMesh = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_RIGHT - ROAD_LEFT, 360), new THREE.MeshLambertMaterial({ color: 0x334155 }));
-    roadSurfaceMesh.rotation.x = -Math.PI / 2; roadSurfaceMesh.position.set(0, 0, -130); roadGroup.add(roadSurfaceMesh);
-
-    const parkStrip = new THREE.Mesh(new THREE.PlaneGeometry(PARK_RIGHT - ROAD_RIGHT, 360), new THREE.MeshLambertMaterial({ color: 0x475569 }));
-    parkStrip.rotation.x = -Math.PI / 2; parkStrip.position.set(PARK_CENTER_X, 0.01, -130); roadGroup.add(parkStrip);
-
-    busLaneMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 360), new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.14 }));
-    busLaneMesh.rotation.x = -Math.PI / 2; busLaneMesh.position.set(4.2, 0.02, -130); roadGroup.add(busLaneMesh);
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(360, 420), new THREE.MeshLambertMaterial({ color: 0x1e293b })); ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.08, -140); roadGroup.add(ground);
+    roadSurfaceMesh = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_RIGHT - ROAD_LEFT, 360), new THREE.MeshLambertMaterial({ color: 0x334155 })); roadSurfaceMesh.rotation.x = -Math.PI / 2; roadSurfaceMesh.position.set(0, 0, -130); roadGroup.add(roadSurfaceMesh);
+    const parkStrip = new THREE.Mesh(new THREE.PlaneGeometry(PARK_RIGHT - ROAD_RIGHT, 360), new THREE.MeshLambertMaterial({ color: 0x475569 })); parkStrip.rotation.x = -Math.PI / 2; parkStrip.position.set(PARK_CENTER_X, 0.01, -130); roadGroup.add(parkStrip);
+    busLaneMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 360), new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.14 })); busLaneMesh.rotation.x = -Math.PI / 2; busLaneMesh.position.set(4.2, 0.02, -130); roadGroup.add(busLaneMesh);
 
     const walkMat = new THREE.MeshLambertMaterial({ color: 0x94a3b8 });
     leftWalkMesh = new THREE.Mesh(new THREE.BoxGeometry(16, 0.28, 360), walkMat); leftWalkMesh.position.set(ROAD_LEFT - 8.2, 0.12, -130); roadGroup.add(leftWalkMesh);
     rightWalkMesh = new THREE.Mesh(new THREE.BoxGeometry(16, 0.28, 360), walkMat); rightWalkMesh.position.set(PARK_RIGHT + 8.2, 0.12, -130); roadGroup.add(rightWalkMesh);
-
-    const aryk = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.16, 360), new THREE.MeshLambertMaterial({ color: 0x0284c7 }));
-    aryk.position.set(ROAD_LEFT - 0.55, 0.08, -130); roadGroup.add(aryk);
+    const aryk = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.16, 360), new THREE.MeshLambertMaterial({ color: 0x0284c7 })); aryk.position.set(ROAD_LEFT - 0.55, 0.08, -130); roadGroup.add(aryk);
 
     const whiteLineMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 });
     const yellowLineMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
@@ -1471,39 +1911,30 @@
     const dashGeo = new THREE.PlaneGeometry(0.18, 3.6);
     for (let z = 20; z > -240; z -= 10) {
       [-2.1, 2.1].forEach(lx => {
-        const dash = new THREE.Mesh(dashGeo, whiteLineMat);
-        dash.rotation.x = -Math.PI / 2;
-        dash.position.set(lx, 0.03, z);
-        roadGroup.add(dash);
-        roadDashedLines.push(dash);
+        const dash = new THREE.Mesh(dashGeo, whiteLineMat); dash.rotation.x = -Math.PI / 2; dash.position.set(lx, 0.03, z); roadGroup.add(dash); roadDashedLines.push(dash);
       });
     }
+  }
+
+  function createPersonMesh(shirtColor) {
+    const g = new THREE.Group();
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.72, 0.2), new THREE.MeshLambertMaterial({ color: 0x1e293b })); leg.position.y = 0.36; g.add(leg);
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.56, 0.24), new THREE.MeshLambertMaterial({ color: shirtColor || 0x38bdf8 })); torso.position.y = 1.0; g.add(torso);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), new THREE.MeshLambertMaterial({ color: 0xfdba74 })); head.position.y = 1.44; g.add(head);
+    return g;
   }
 
   function createScooterRiderMesh() {
     const g = new THREE.Group();
     const darkMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
     const scootMat = new THREE.MeshLambertMaterial({ color: 0x9333ea });
-    const jeansMat = new THREE.MeshLambertMaterial({ color: 0x1d4ed8 });
-    const jacketMat = new THREE.MeshLambertMaterial({ color: 0xf8fafc });
-    const skinMat = new THREE.MeshLambertMaterial({ color: 0xfdba74 });
-    const helmetMat = new THREE.MeshLambertMaterial({ color: 0x0f172a });
-
     const wGeo = new THREE.CylinderGeometry(0.18, 0.18, 0.12, 10); wGeo.rotateZ(Math.PI / 2);
     const wF = new THREE.Mesh(wGeo, darkMat); wF.position.set(0, 0.18, -0.65); g.add(wF);
     const wB = new THREE.Mesh(wGeo, darkMat); wB.position.set(0, 0.18, 0.55); g.add(wB);
     const deck = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.09, 1.2), scootMat); deck.position.set(0, 0.24, -0.05); g.add(deck);
     const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.15, 6), scootMat); stem.position.set(0, 0.8, -0.58); stem.rotation.x = 0.16; g.add(stem);
     const bar = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.06, 0.06), darkMat); bar.position.set(0, 1.35, -0.49); g.add(bar);
-    [-0.1, 0.1].forEach(lx => {
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.72, 0.16), jeansMat); leg.position.set(lx, 0.64, 0.08); g.add(leg);
-    });
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.58, 0.24), jacketMat); torso.position.set(0, 1.28, 0.05); torso.rotation.x = -0.12; g.add(torso);
-    [-0.24, 0.24].forEach(ax => {
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 0.58), jacketMat); arm.position.set(ax, 1.38, -0.22); g.add(arm);
-    });
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), skinMat); head.position.set(0, 1.72, 0.0); g.add(head);
-    const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.20, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.58), helmetMat); helmet.position.set(0, 1.76, 0.0); g.add(helmet);
+    const rider = createPersonMesh(0xf8fafc); rider.position.set(0, 0.28, 0.06); g.add(rider);
     return g;
   }
 
@@ -1513,18 +1944,12 @@
     const brandColor = boxColors[Math.floor(Math.random() * boxColors.length)];
     const darkMat = new THREE.MeshLambertMaterial({ color: 0x111827 });
     const mopedMat = new THREE.MeshLambertMaterial({ color: 0x334155 });
-    const jacketMat = new THREE.MeshLambertMaterial({ color: brandColor });
-    const boxMat = new THREE.MeshLambertMaterial({ color: brandColor });
-    const skinMat = new THREE.MeshLambertMaterial({ color: 0xfdba74 });
-
     const wGeo = new THREE.CylinderGeometry(0.28, 0.28, 0.18, 10); wGeo.rotateZ(Math.PI / 2);
     const wF = new THREE.Mesh(wGeo, darkMat); wF.position.set(0, 0.28, -0.82); g.add(wF);
     const wB = new THREE.Mesh(wGeo, darkMat); wB.position.set(0, 0.28, 0.72); g.add(wB);
     const chassis = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.34, 1.55), mopedMat); chassis.position.set(0, 0.52, -0.05); g.add(chassis);
-    const shield = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.65, 0.22), mopedMat); shield.position.set(0, 0.85, -0.68); shield.rotation.x = 0.2; g.add(shield);
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.56, 0.3), jacketMat); torso.position.set(0, 1.18, -0.05); torso.rotation.x = -0.18; g.add(torso);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.19, 10, 10), skinMat); head.position.set(0, 1.62, -0.12); g.add(head);
-    const thermo = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.78, 0.68), boxMat); thermo.position.set(0, 1.32, 0.48); g.add(thermo);
+    const rider = createPersonMesh(brandColor); rider.position.set(0, 0.45, -0.06); g.add(rider);
+    const thermo = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.78, 0.68), new THREE.MeshLambertMaterial({ color: brandColor })); thermo.position.set(0, 1.32, 0.48); g.add(thermo);
     const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.12, 0.70), new THREE.MeshBasicMaterial({ color: 0xffffff })); stripe.position.set(0, 1.32, 0.48); g.add(stripe);
     return g;
   }
@@ -1533,31 +1958,26 @@
     const g = new THREE.Group();
     const kind = lm.kind;
     if (kind === 'hotelkz') {
-      const towerMat = new THREE.MeshLambertMaterial({ color: 0xe2e8f0 });
-      const goldMat = new THREE.MeshLambertMaterial({ color: 0xf59e0b, emissive: 0x78350f });
-      const body = new THREE.Mesh(new THREE.CylinderGeometry(5.5, 6.2, 34, 12), towerMat); body.position.y = 17; g.add(body);
-      const crown = new THREE.Mesh(new THREE.CylinderGeometry(6.6, 5.4, 3.2, 12), goldMat); crown.position.y = 35.5; g.add(crown);
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(5.5, 6.2, 34, 12), new THREE.MeshLambertMaterial({ color: 0xe2e8f0 })); body.position.y = 17; g.add(body);
+      const crown = new THREE.Mesh(new THREE.CylinderGeometry(6.6, 5.4, 3.2, 12), new THREE.MeshLambertMaterial({ color: 0xf59e0b, emissive: 0x78350f })); crown.position.y = 35.5; g.add(crown);
     } else if (kind === 'circus') {
-      const whiteMat = new THREE.MeshLambertMaterial({ color: 0xf8fafc });
       const base = new THREE.Mesh(new THREE.CylinderGeometry(9, 8.2, 4.5, 16), new THREE.MeshLambertMaterial({ color: 0x0284c7 })); base.position.y = 2.25; g.add(base);
-      const saucer = new THREE.Mesh(new THREE.CylinderGeometry(7.2, 11.5, 5.2, 16), whiteMat); saucer.position.y = 7.0; g.add(saucer);
+      const saucer = new THREE.Mesh(new THREE.CylinderGeometry(7.2, 11.5, 5.2, 16), new THREE.MeshLambertMaterial({ color: 0xf8fafc })); saucer.position.y = 7.0; g.add(saucer);
     } else if (kind === 'esentai') {
       const tower = new THREE.Mesh(new THREE.BoxGeometry(9, 44, 9), new THREE.MeshLambertMaterial({ color: 0x38bdf8, emissive: 0x0c4a6e })); tower.position.y = 22; g.add(tower);
     } else if (kind === 'nurly') {
-      const glassMat = new THREE.MeshLambertMaterial({ color: 0x6366f1, emissive: 0x1e1b4b });
-      const t1 = new THREE.Mesh(new THREE.ConeGeometry(7.5, 26, 4), glassMat); t1.rotation.y = Math.PI / 4; t1.position.set(-3, 13, -3); g.add(t1);
-      const t2 = new THREE.Mesh(new THREE.ConeGeometry(6.5, 22, 4), glassMat); t2.rotation.y = Math.PI / 4; t2.position.set(3, 11, 4); g.add(t2);
+      const gm = new THREE.MeshLambertMaterial({ color: 0x6366f1, emissive: 0x1e1b4b });
+      const t1 = new THREE.Mesh(new THREE.ConeGeometry(7.5, 26, 4), gm); t1.rotation.y = Math.PI / 4; t1.position.set(-3, 13, -3); g.add(t1);
+      const t2 = new THREE.Mesh(new THREE.ConeGeometry(6.5, 22, 4), gm); t2.rotation.y = Math.PI / 4; t2.position.set(3, 11, 4); g.add(t2);
     } else if (kind === 'uni' || kind === 'kbtu') {
       const main = new THREE.Mesh(new THREE.BoxGeometry(15, 13, 13), new THREE.MeshLambertMaterial({ color: kind === 'kbtu' ? 0xfde68a : 0xe2e8f0 })); main.position.y = 6.5; g.add(main);
       const roof = new THREE.Mesh(new THREE.BoxGeometry(16.2, 1.5, 14), new THREE.MeshLambertMaterial({ color: 0x1e3a8a })); roof.position.y = 13.7; g.add(roof);
     } else {
       const main = new THREE.Mesh(new THREE.BoxGeometry(15, 11, 13), new THREE.MeshLambertMaterial({ color: 0x0ea5e9 })); main.position.y = 5.5; g.add(main);
     }
-
     const signTex = makeSignTexture([lm.name], '#0f172a', '#fde68a', '#f59e0b', 512, 110);
     const signPlane = new THREE.Mesh(new THREE.PlaneGeometry(11, 2.4), new THREE.MeshBasicMaterial({ map: signTex }));
-    signPlane.position.set(5.5, 11.5, 7.2);
-    g.add(signPlane);
+    signPlane.position.set(5.5, 11.5, 7.2); g.add(signPlane);
     g.userData.label = lm.name;
     return g;
   }
@@ -1579,16 +1999,12 @@
 
   function createGenericBuilding(isNight) {
     const g = new THREE.Group();
-    const h = 8 + Math.random() * 13;
-    const w = 8 + Math.random() * 5;
-    const d = 8 + Math.random() * 5;
+    const h = 8 + Math.random() * 13; const w = 8 + Math.random() * 5; const d = 8 + Math.random() * 5;
     const palette = isNight ? [0x1e293b, 0x334155, 0x1e1b4b] : [0xe2e8f0, 0xfef3c7, 0xd6d3d1, 0xcbd5e1];
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color: palette[Math.floor(Math.random() * palette.length)] }));
     mesh.position.y = h / 2; g.add(mesh);
     const winMat = new THREE.MeshBasicMaterial({ color: isNight ? 0xfef08a : 0x475569 });
-    for (let wy = 2.5; wy < h - 1.5; wy += 3.2) {
-      const strip = new THREE.Mesh(new THREE.BoxGeometry(w + 0.15, 0.9, d * 0.72), winMat); strip.position.y = wy; g.add(strip);
-    }
+    for (let wy = 2.5; wy < h - 1.5; wy += 3.2) { const strip = new THREE.Mesh(new THREE.BoxGeometry(w + 0.15, 0.9, d * 0.72), winMat); strip.position.y = wy; g.add(strip); }
     return g;
   }
 
@@ -1599,14 +2015,14 @@
     return g;
   }
 
-  function createCarMesh(cfg, variant) {
+  function createCarMesh(cfg, variant, customColorHex, tinted, plateStr) {
     const g = new THREE.Group();
     const isTaxi = variant === 'taxi';
     const isPolice = variant === 'police';
-    const bodyColor = isTaxi ? 0xfacc15 : (isPolice ? 0xf8fafc : cfg.color);
-    const bodyMat = new THREE.MeshLambertMaterial({ color: bodyColor });
-    const cabinMat = new THREE.MeshLambertMaterial({ color: isPolice ? 0x1d4ed8 : bodyColor });
-    const glassMat = new THREE.MeshLambertMaterial({ color: 0x0f172a });
+    const baseHex = isTaxi ? 0xfacc15 : (isPolice ? 0xf8fafc : (customColorHex || cfg.color));
+    const bodyMat = new THREE.MeshLambertMaterial({ color: baseHex });
+    const cabinMat = new THREE.MeshLambertMaterial({ color: isPolice ? 0x1d4ed8 : baseHex });
+    const glassMat = new THREE.MeshLambertMaterial({ color: tinted ? 0x020617 : 0x1e293b });
     const wheelMat = new THREE.MeshLambertMaterial({ color: 0x111827 });
 
     const bodyH = cfg.h * 0.56;
@@ -1615,12 +2031,26 @@
     const cab = new THREE.Mesh(new THREE.BoxGeometry(cabW, cabH, cabLen), cabinMat); cab.position.set(0, 0.35 + bodyH + cabH * 0.48, cfg.id === 'bus92' ? 0 : 0.15); g.add(cab);
     const win = new THREE.Mesh(new THREE.BoxGeometry(cabW + 0.06, cabH * 0.65, cabLen * 0.82), glassMat); win.position.copy(cab.position); g.add(win);
 
+    // Mercedes W124 iconic chrome grille & boxy headlights
+    if (cfg.id === 'w124') {
+      const grille = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.34, 0.12), new THREE.MeshLambertMaterial({ color: 0xe2e8f0 }));
+      grille.position.set(0, 0.35 + bodyH * 0.55, -cfg.len * 0.5 - 0.03); g.add(grille);
+    }
+
     const headMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
     const tailMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
     [-1, 1].forEach(s => {
       const hl = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.2, 0.12), headMat); hl.position.set(s * (cfg.w * 0.32), 0.35 + bodyH * 0.55, -cfg.len * 0.5 - 0.03); g.add(hl);
       const tl = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.2, 0.12), tailMat); tl.position.set(s * (cfg.w * 0.32), 0.35 + bodyH * 0.55, cfg.len * 0.5 + 0.03); g.add(tl);
     });
+
+    // Real 3D KZ 02 License Plate on Player Car!
+    if (variant === 'player' && plateStr) {
+      const pTex = makePlateTexture(plateStr);
+      const platePlane = new THREE.Mesh(new THREE.PlaneGeometry(0.82, 0.22), new THREE.MeshBasicMaterial({ map: pTex }));
+      platePlane.position.set(0, 0.35 + bodyH * 0.42, cfg.len * 0.5 + 0.05);
+      g.add(platePlane);
+    }
 
     const wheelGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.28, 10); wheelGeo.rotateZ(Math.PI / 2);
     [-1, 1].forEach(sx => [-1, 1].forEach(sz => {
@@ -1646,23 +2076,147 @@
     return g;
   }
 
+
+  // ==================== 3D WEATHER (RAIN / SMOG / NIGHT / ICE) & BILLBOARDS ====================
+  let activeWeather = 'day';
+  const rainGroup = new THREE.Group();
+  const rainDrops = [];
+  scene.add(rainGroup);
+  (function buildRainPool() {
+    const dropGeo = new THREE.BoxGeometry(0.08, 1.45, 0.08);
+    const dropMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.72 });
+    for (let i = 0; i < 220; i++) {
+      const m = new THREE.Mesh(dropGeo, dropMat);
+      m.position.set((Math.random() - 0.5) * 32, Math.random() * 16, 14 - Math.random() * 85);
+      rainGroup.add(m);
+      rainDrops.push(m);
+    }
+    rainGroup.visible = false;
+  })();
+
+  const snowGroup = new THREE.Group();
+  const snowFlakes = [];
+  scene.add(snowGroup);
+  (function buildSnowPool() {
+    const flakeGeo = new THREE.BoxGeometry(0.18, 0.18, 0.18);
+    const flakeMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 });
+    for (let i = 0; i < 190; i++) {
+      const m = new THREE.Mesh(flakeGeo, flakeMat);
+      m.position.set((Math.random() - 0.5) * 32, Math.random() * 16, 14 - Math.random() * 85);
+      m.userData.drift = (Math.random() - 0.5) * 2.4;
+      snowGroup.add(m);
+      snowFlakes.push(m);
+    }
+    snowGroup.visible = false;
+  })();
+
+  function resolveEffectiveWeather(street) {
+    const pref = (currentAccount && currentAccount.selectedWeather) ? currentAccount.selectedWeather : 'auto';
+    if (pref && pref !== 'auto') return pref;
+    if (currentAccount && currentAccount.playStyle === 'daily') {
+      const cycle = ['day', 'rain', 'smog', 'night', 'ice'];
+      return cycle[DAILY_INFO.seed % cycle.length];
+    }
+    return street.isNight ? 'night' : 'day';
+  }
+
+  function applyWeatherToScene(street) {
+    activeWeather = resolveEffectiveWeather(street);
+    rainGroup.visible = (activeWeather === 'rain');
+    snowGroup.visible = (activeWeather === 'ice');
+    weatherOverlay.className = '';
+    if (activeWeather === 'night') {
+      weatherOverlay.classList.add('w-night');
+      scene.background = new THREE.Color(0x050816);
+      scene.fog = new THREE.Fog(0x0b1120, 42, 185);
+      ambientLight.color.setHex(0x475569); sunLight.color.setHex(0x60a5fa);
+      roadSurfaceMesh.material.color.setHex(0x111827);
+      leftWalkMesh.material.color.setHex(0x1e293b); rightWalkMesh.material.color.setHex(0x1e293b);
+    } else if (activeWeather === 'rain') {
+      weatherOverlay.classList.add('w-rain');
+      scene.background = new THREE.Color(0x334155);
+      scene.fog = new THREE.Fog(0x475569, 36, 155);
+      ambientLight.color.setHex(0x94a3b8); sunLight.color.setHex(0xcbd5e1);
+      roadSurfaceMesh.material.color.setHex(0x18212f);
+      leftWalkMesh.material.color.setHex(0x334155); rightWalkMesh.material.color.setHex(0x334155);
+    } else if (activeWeather === 'smog') {
+      weatherOverlay.classList.add('w-smog');
+      scene.background = new THREE.Color(0xa8a29e);
+      scene.fog = new THREE.Fog(0xb5ae9b, 16, 92);
+      ambientLight.color.setHex(0xd6d3d1); sunLight.color.setHex(0xfde68a);
+      roadSurfaceMesh.material.color.setHex(0x334155);
+      leftWalkMesh.material.color.setHex(0x78716c); rightWalkMesh.material.color.setHex(0x78716c);
+    } else if (activeWeather === 'ice') {
+      weatherOverlay.classList.add('w-ice');
+      scene.background = new THREE.Color(0xdbeafe);
+      scene.fog = new THREE.Fog(0xe2e8f0, 42, 175);
+      ambientLight.color.setHex(0xe0f2fe); sunLight.color.setHex(0xffffff);
+      roadSurfaceMesh.material.color.setHex(0x64748b);
+      leftWalkMesh.material.color.setHex(0xf1f5f9); rightWalkMesh.material.color.setHex(0xf1f5f9);
+    } else {
+      scene.background = new THREE.Color(street.skyHex);
+      scene.fog = new THREE.Fog(street.fogHex, 80, 295);
+      ambientLight.color.setHex(street.ambientHex); sunLight.color.setHex(street.sunHex);
+      roadSurfaceMesh.material.color.setHex(street.roadHex);
+      leftWalkMesh.material.color.setHex(street.sidewalkHex); rightWalkMesh.material.color.setHex(street.sidewalkHex);
+    }
+    if (playerMesh && playerMesh.userData.headBeams) {
+      playerMesh.userData.headBeams.visible = (activeWeather === 'night' || activeWeather === 'smog' || activeWeather === 'rain');
+    }
+  }
+
+  function animateWeatherParticles(dt, forwardSpeed) {
+    if (rainGroup.visible) {
+      for (let i = 0; i < rainDrops.length; i++) {
+        const d = rainDrops[i];
+        d.position.y -= 34 * dt;
+        d.position.z += forwardSpeed * dt * 0.7;
+        if (d.position.y < 0 || d.position.z > 15) {
+          d.position.y = 12 + Math.random() * 5;
+          d.position.z = 10 - Math.random() * 82;
+        }
+      }
+    }
+    if (snowGroup.visible) {
+      for (let i = 0; i < snowFlakes.length; i++) {
+        const s = snowFlakes[i];
+        s.position.y -= 5.2 * dt;
+        s.position.x += s.userData.drift * dt;
+        s.position.z += forwardSpeed * dt * 0.45;
+        if (s.position.y < 0 || s.position.z > 15) {
+          s.position.y = 12 + Math.random() * 5;
+          s.position.x = (Math.random() - 0.5) * 32;
+          s.position.z = 10 - Math.random() * 82;
+        }
+      }
+    }
+  }
+
+  function createBillboardMesh(ad) {
+    const g = new THREE.Group();
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 5.2, 8), new THREE.MeshLambertMaterial({ color: 0x334155 }));
+    pole.position.y = 2.6; g.add(pole);
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(6.4, 2.7, 0.26), new THREE.MeshLambertMaterial({ color: 0x0f172a }));
+    frame.position.y = 5.4; g.add(frame);
+    const tex = makeSignTexture([ad.top, ad.bottom], ad.bg, '#ffffff', ad.accent, 512, 220);
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(6.1, 2.45), new THREE.MeshBasicMaterial({ map: tex }));
+    face.position.set(0, 5.4, 0.14); g.add(face);
+    return g;
+  }
+
   let streetProps = [];
   let rowCounter = 0;
 
   function populateStreetScenery(street) {
-    propsGroup.clear();
-    streetProps = [];
-    rowCounter = 0;
+    propsGroup.clear(); streetProps = []; rowCounter = 0;
     scene.background = new THREE.Color(street.skyHex);
     scene.fog = new THREE.Fog(street.fogHex, 80, 295);
-    ambientLight.color.setHex(street.ambientHex);
-    sunLight.color.setHex(street.sunHex);
+    ambientLight.color.setHex(street.ambientHex); sunLight.color.setHex(street.sunHex);
     roadSurfaceMesh.material.color.setHex(street.roadHex);
-    leftWalkMesh.material.color.setHex(street.sidewalkHex);
-    rightWalkMesh.material.color.setHex(street.sidewalkHex);
+    leftWalkMesh.material.color.setHex(street.sidewalkHex); rightWalkMesh.material.color.setHex(street.sidewalkHex);
     busLaneMesh.visible = street.busLane;
     if (kokTobeGroup) kokTobeGroup.scale.setScalar(street.towerScale);
-
+    applyWeatherToScene(street);
     for (let z = 20; z > -240; z -= 24) spawnSceneryRow(z, street);
   }
 
@@ -1685,11 +2239,19 @@
     const rightB = createGenericBuilding(street.isNight); rightB.position.set(PARK_RIGHT + 14.5, 0, z - 6); propsGroup.add(rightB); streetProps.push({ mesh: rightB, isLandmark: false, label: null });
     const tL = createAlmatyTree(street.isNight); tL.position.set(ROAD_LEFT - 2.6, 0, z + 5); propsGroup.add(tL); streetProps.push({ mesh: tL, isLandmark: false, label: null });
     const tR = createAlmatyTree(street.isNight); tR.position.set(PARK_RIGHT + 2.8, 0, z - 3); propsGroup.add(tR); streetProps.push({ mesh: tR, isLandmark: false, label: null });
+    if (rowCounter % 4 === 2) {
+      const ad = BILLBOARD_ADS[Math.floor(rowCounter / 4) % BILLBOARD_ADS.length];
+      const bb = createBillboardMesh(ad);
+      bb.position.set(PARK_RIGHT + 6.2, 0, z - 10);
+      bb.rotation.y = -0.25;
+      propsGroup.add(bb);
+      streetProps.push({ mesh: bb, isLandmark: false, label: null });
+    }
     rowCounter++;
   }
 
   // ==================== GAME STATE ====================
-  let mode = 'auth'; // auth | menu | playing | paused | win | gameover
+  let mode = 'auth';
   let camMode = 0;
   let rafId = null;
   let lastTime = 0;
@@ -1703,21 +2265,28 @@
   let parksCount = 0;
   let finesCount = 0;
   let combo = 0;
-  let speed = 28;
+  let speed = 27;
   let distance = 0;
   let shakeTime = 0;
+  let slowDriveTimer = 0;
 
   let player = { x: 0, vx: 0, yaw: 0, drifting: false, invuln: 0, armor: 0, parkAnim: 0, parkTargetX: 0 };
   let obstacles = [];
   let parkingSpots = [];
   let speedTraps = [];
+  let trafficLights = [];
+  let busStops = [];
+  let crosswalks = [];
   let coins = [];
   let smokes = [];
 
   let spawnObsTimer = 0.9;
-  let spawnParkTimer = 3.0;
-  let spawnTrapTimer = 6.0;
-  let spawnJamTimer = 11.5;
+  let spawnParkTimer = 2.8;
+  let spawnTrapTimer = 7.0;
+  let spawnLightTimer = 11.0;
+  let spawnBusStopTimer = 8.5;
+  let spawnAccidentTimer = 14.0;
+  let spawnCrosswalkTimer = 12.5;
   let spawnCoinTimer = 1.0;
 
   const input = { left: false, right: false, drift: false, gas: false, brake: false };
@@ -1740,13 +2309,25 @@
 
   function clearDynamic() {
     dynamicGroup.clear();
-    obstacles = []; parkingSpots = []; speedTraps = []; coins = []; smokes = [];
+    obstacles = []; parkingSpots = []; speedTraps = []; trafficLights = []; busStops = []; crosswalks = []; coins = []; smokes = [];
   }
 
   function rebuildPlayerMesh() {
     if (playerMesh) scene.remove(playerMesh);
     if (armorRingMesh) scene.remove(armorRingMesh);
-    playerMesh = createCarMesh(currentCar, 'player');
+    const colHex = currentAccount && currentAccount.customColor ? currentAccount.customColor : currentCar.color;
+    const tinted = currentAccount ? currentAccount.tinted : false;
+    const plate = currentAccount ? currentAccount.selectedPlate : '123 ABC 02';
+    playerMesh = createCarMesh(currentCar, 'player', colHex, tinted, plate);
+    const beams = new THREE.Group();
+    const beamMat = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.16, depthWrite: false });
+    const bL = new THREE.Mesh(new THREE.ConeGeometry(1.4, 14, 10, 1, true), beamMat);
+    bL.rotation.x = Math.PI / 2; bL.position.set(-0.55, 0.55, -currentCar.len * 0.5 - 7); beams.add(bL);
+    const bR = new THREE.Mesh(new THREE.ConeGeometry(1.4, 14, 10, 1, true), beamMat);
+    bR.rotation.x = Math.PI / 2; bR.position.set(0.55, 0.55, -currentCar.len * 0.5 - 7); beams.add(bR);
+    beams.visible = (activeWeather === 'night' || activeWeather === 'smog' || activeWeather === 'rain');
+    playerMesh.add(beams);
+    playerMesh.userData.headBeams = beams;
     playerMesh.position.set(player.x, 0, 0);
     scene.add(playerMesh);
 
@@ -1758,23 +2339,93 @@
     scene.add(armorRingMesh);
   }
 
+  function renderTuningMenu() {
+    if (!currentAccount) return;
+    swatchRow.innerHTML = '';
+    const activeCol = currentAccount.customColor || currentCar.color;
+    PAINT_COLORS.forEach(hex => {
+      const b = document.createElement('button');
+      b.className = 'swatch-btn' + (activeCol.toLowerCase() === hex.toLowerCase() ? ' selected' : '');
+      b.style.background = hex;
+      b.addEventListener('click', () => {
+        currentAccount.customColor = hex;
+        persistCurrentProfile();
+        rebuildPlayerMesh();
+        renderTuningMenu();
+      });
+      swatchRow.appendChild(b);
+    });
+
+    const tintBtn = document.createElement('button');
+    tintBtn.className = 'tint-toggle' + (currentAccount.tinted ? ' on' : '');
+    tintBtn.textContent = currentAccount.tinted ? 'Тонировка: ВКЛ' : 'Тонировка: ВЫКЛ';
+    tintBtn.addEventListener('click', () => {
+      currentAccount.tinted = !currentAccount.tinted;
+      persistCurrentProfile();
+      rebuildPlayerMesh();
+      renderTuningMenu();
+    });
+    swatchRow.appendChild(tintBtn);
+
+    plateListEl.innerHTML = '';
+    PLATES.forEach(pl => {
+      const unlocked = currentAccount.unlockedPlates.includes(pl.id);
+      const selected = currentAccount.selectedPlate === pl.id;
+      const btn = document.createElement('button');
+      btn.className = 'pick-btn' + (selected ? ' selected' : '') + (!unlocked ? ' locked' : '');
+      const tag = unlocked ? (selected ? '<span style="color:#4ade80;font-size:10px">Стоит</span>' : '<span style="color:#94a3b8;font-size:10px">Есть</span>') : `<span style="color:#fbbf24;font-size:10px">${pl.price} ₸</span>`;
+      btn.innerHTML = `<div class="pick-title"><span>${pl.label}</span>${tag}</div><div class="pick-sub">${pl.sub}</div>`;
+      btn.addEventListener('click', () => {
+        if (unlocked) {
+          currentAccount.selectedPlate = pl.id;
+          persistCurrentProfile();
+          rebuildPlayerMesh();
+          renderTuningMenu();
+          renderMenus();
+        } else if (currentAccount.coins >= pl.price) {
+          currentAccount.coins -= pl.price;
+          currentAccount.unlockedPlates.push(pl.id);
+          currentAccount.selectedPlate = pl.id;
+          persistCurrentProfile();
+          sfxPark(3);
+          showToast(`Куплен номер ${pl.label}!`);
+          rebuildPlayerMesh();
+          renderTuningMenu();
+          renderMenus();
+        } else {
+          showToast(`Нужно ещё ${pl.price - currentAccount.coins} ₸`);
+        }
+      });
+      plateListEl.appendChild(btn);
+    });
+  }
+
   function renderMenus() {
     if (!currentAccount) return;
     profileNameText.textContent = `@${currentAccount.nick}`;
-    profileSubText.textContent = `${currentAccount.district} • Уровень ${currentAccount.maxLevel}/${LEVELS.length}`;
+    profileSubText.textContent = `${currentAccount.district} • Ур.${currentAccount.maxLevel}/${LEVELS.length} • ${currentAccount.selectedPlate}`;
     menuBest.textContent = Math.floor(currentAccount.best);
     menuCoins.textContent = `${currentAccount.coins} ₸`;
     menuLevelVal.textContent = `${currentAccount.maxLevel} / ${LEVELS.length}`;
     soundBtn.textContent = currentAccount.muted ? '🔇' : '🔊';
 
     modeLevelsBtn.classList.toggle('selected', currentAccount.playStyle === 'levels');
+    modeDailyBtn.classList.toggle('selected', currentAccount.playStyle === 'daily');
     modeArcadeBtn.classList.toggle('selected', currentAccount.playStyle === 'arcade');
     modeFreeBtn.classList.toggle('selected', currentAccount.playStyle === 'free');
+    document.querySelectorAll('.weather-chip').forEach(btn => {
+      btn.classList.toggle('selected', btn.dataset.w === (currentAccount.selectedWeather || 'auto'));
+    });
+    if (activeChallenge) {
+      menuChallengeBanner.textContent = T('chBanner')(activeChallenge);
+      menuChallengeBanner.classList.add('visible');
+    } else {
+      menuChallengeBanner.classList.remove('visible');
+    }
 
     levelsBlock.style.display = currentAccount.playStyle === 'levels' ? 'block' : 'none';
-    streetsBlock.style.display = currentAccount.playStyle !== 'levels' ? 'block' : 'none';
+    streetsBlock.style.display = (currentAccount.playStyle === 'arcade' || currentAccount.playStyle === 'free') ? 'block' : 'none';
 
-    // Render 8 Campaign Levels
     levelListEl.innerHTML = '';
     LEVELS.forEach(lvl => {
       const unlocked = lvl.num <= currentAccount.maxLevel;
@@ -1782,13 +2433,9 @@
       const btn = document.createElement('button');
       btn.className = 'pick-btn' + (selected ? ' selected' : '') + (!unlocked ? ' locked' : '');
       const st = getStreet(lvl.streetId);
-      const fineRule = lvl.maxFines === 0 ? ' • 0 штрафов' : '';
-      btn.innerHTML = `<div class="pick-title"><span>Уровень ${lvl.num}</span><span style="color:${unlocked ? '#4ade80' : '#94a3b8'};font-size:10px">${unlocked ? '+' + lvl.reward + ' ₸' : '🔒'}</span></div><div class="pick-sub">${st.name} • P:${lvl.targetParks} • ${lvl.targetScore}${fineRule}</div>`;
+      btn.innerHTML = `<div class="pick-title"><span>Уровень ${lvl.num}</span><span style="color:${unlocked ? '#4ade80' : '#94a3b8'};font-size:10px">${unlocked ? '+' + lvl.reward + ' ₸' : '🔒'}</span></div><div class="pick-sub">${st.name} • P:${lvl.targetParks} • ${lvl.targetScore}</div>`;
       btn.addEventListener('click', () => {
-        if (!unlocked) {
-          showToast(`Сначала пройди Уровень ${lvl.num - 1}!`);
-          return;
-        }
+        if (!unlocked) { showToast(`Сначала пройди Уровень ${lvl.num - 1}!`); return; }
         currentAccount.selectedLevel = lvl.num;
         activeLevel = lvl;
         currentStreet = getStreet(lvl.streetId);
@@ -1799,7 +2446,6 @@
       levelListEl.appendChild(btn);
     });
 
-    // Streets (for Arcade / Free Cruise)
     streetListEl.innerHTML = '';
     STREETS.forEach(st => {
       const btn = document.createElement('button');
@@ -1815,7 +2461,6 @@
       streetListEl.appendChild(btn);
     });
 
-    // Cars
     carListEl.innerHTML = '';
     CARS.forEach(car => {
       const unlocked = currentAccount.unlockedCars.includes(car.id);
@@ -1829,6 +2474,7 @@
       btn.addEventListener('click', () => {
         if (unlocked) {
           currentAccount.selectedCar = car.id;
+          currentAccount.customColor = '';
           currentCar = car;
           persistCurrentProfile();
           rebuildPlayerMesh();
@@ -1837,6 +2483,7 @@
           currentAccount.coins -= car.price;
           currentAccount.unlockedCars.push(car.id);
           currentAccount.selectedCar = car.id;
+          currentAccount.customColor = '';
           currentCar = car;
           persistCurrentProfile();
           sfxPark(3);
@@ -1850,17 +2497,17 @@
       carListEl.appendChild(btn);
     });
 
-    if (currentAccount.playStyle === 'levels') {
-      startBtn.textContent = `Начать Уровень ${currentAccount.selectedLevel}!`;
-    } else if (currentAccount.playStyle === 'arcade') {
-      startBtn.textContent = `В час пик: ${getStreet(currentAccount.selectedStreet).name}!`;
-    } else {
-      startBtn.textContent = `Свободный круиз: ${getStreet(currentAccount.selectedStreet).name}`;
-    }
+    if (currentAccount.playStyle === 'daily') startBtn.textContent = T('startDaily');
+    else if (currentAccount.playStyle === 'levels') startBtn.textContent = T('startLevel')(currentAccount.selectedLevel);
+    else startBtn.textContent = T('startStreet')(getStreet(currentAccount.selectedStreet).name);
   }
 
   function resetGame() {
-    if (currentAccount.playStyle === 'levels') {
+    challengeBeaten = false;
+    if (currentAccount.playStyle === 'daily') {
+      resetDailyRng();
+      currentStreet = STREETS[DAILY_INFO.seed % STREETS.length];
+    } else if (currentAccount.playStyle === 'levels') {
       activeLevel = getLevel(currentAccount.selectedLevel);
       currentStreet = getStreet(activeLevel.streetId);
     } else {
@@ -1868,14 +2515,10 @@
     }
     currentCar = getCar(currentAccount.selectedCar);
 
-    score = 0;
-    earnedThisRun = 0;
-    parksCount = 0;
-    finesCount = 0;
-    combo = 0;
-    distance = 0;
-    speed = currentStreet.baseSpeed + (currentAccount.playStyle === 'levels' ? activeLevel.speedBoost : 0);
+    score = 0; earnedThisRun = 0; parksCount = 0; finesCount = 0; combo = 0; distance = 0;
+    speed = currentStreet.baseSpeed;
     shakeTime = 0;
+    slowDriveTimer = 0;
 
     player = { x: 0, vx: 0, yaw: 0, drifting: false, invuln: 1.0, armor: currentCar.armor, parkAnim: 0, parkTargetX: 0 };
 
@@ -1885,17 +2528,23 @@
 
     spawnObsTimer = 0.9;
     spawnParkTimer = 2.8;
-    spawnTrapTimer = 6.0;
-    spawnJamTimer = 12.0;
+    spawnTrapTimer = 7.0;
+    spawnLightTimer = 11.0;
+    spawnBusStopTimer = 8.5;
+    spawnAccidentTimer = 14.0;
+    spawnCrosswalkTimer = 12.0;
     spawnCoinTimer = 0.9;
 
     input.left = input.right = input.drift = input.gas = input.brake = false;
     updateControlVisuals();
 
-    streetBadge.textContent = currentStreet.name;
+    const wIcons = { day: '☀️', night: '🌙', rain: '🌧️', smog: '🌫️', ice: '❄️' };
+    streetBadge.textContent = `${wIcons[activeWeather] || '☀️'} ${currentStreet.name}`;
     landmarkBadge.textContent = currentStreet.landmarks[0].name;
     limitSign.textContent = currentStreet.speedLimit;
-    goalPill.classList.toggle('visible', currentAccount.playStyle === 'levels');
+    goalPill.classList.toggle('visible', currentAccount.playStyle === 'levels' || currentAccount.playStyle === 'daily');
+    if (activeChallenge) { hudChallengePill.textContent = T('chHud')(activeChallenge); hudChallengePill.classList.add('visible'); }
+    else { hudChallengePill.classList.remove('visible'); }
     updateHud();
     updateComboBanner();
   }
@@ -1905,11 +2554,12 @@
     resetGame();
     mode = 'playing';
     startOverlay.classList.add('hidden');
+    tuningOverlay.classList.add('hidden');
     pauseOverlay.classList.add('hidden');
     winOverlay.classList.add('hidden');
     gameOverOverlay.classList.add('hidden');
     lastTime = performance.now();
-    speakNavigator(`Поехали. ${currentStreet.name}. Ограничение скорости ${currentStreet.speedLimit}.`, false, true);
+    speakNavigator(T('navStart')(currentStreet.name, currentStreet.speedLimit), false, true);
   }
 
   function triggerLevelComplete() {
@@ -1918,8 +2568,7 @@
     const reward = activeLevel.reward;
     addCoins(reward);
     if (Math.floor(score) > currentAccount.best) currentAccount.best = Math.floor(score);
-    const unlockedNext = activeLevel.num < LEVELS.length && currentAccount.maxLevel <= activeLevel.num;
-    if (unlockedNext) {
+    if (activeLevel.num < LEVELS.length && currentAccount.maxLevel <= activeLevel.num) {
       currentAccount.maxLevel = activeLevel.num + 1;
       currentAccount.selectedLevel = currentAccount.maxLevel;
     }
@@ -1933,22 +2582,27 @@
     winParks.textContent = parksCount;
     winCoins.textContent = `+${earnedThisRun} ₸`;
     nextLevelBtn.style.display = activeLevel.num < LEVELS.length ? 'block' : 'none';
-
     input.left = input.right = input.drift = input.gas = input.brake = false;
     updateControlVisuals();
     winOverlay.classList.remove('hidden');
   }
 
-  function triggerGameOver(reason) {
+  function triggerGameOver(reason, isFineFail) {
     mode = 'gameover';
-    sfxCrash();
+    if (isFineFail) sfxSiren(); else sfxCrash();
     shakeTime = 0.4;
     const finalScore = Math.floor(score);
     const isRecord = finalScore > currentAccount.best;
     if (isRecord) currentAccount.best = finalScore;
+    if (currentAccount.playStyle === 'daily') {
+      if (currentAccount.dailyBestDate !== DAILY_INFO.key || finalScore > (currentAccount.dailyBestScore || 0)) {
+        currentAccount.dailyBestDate = DAILY_INFO.key;
+        currentAccount.dailyBestScore = finalScore;
+      }
+    }
     persistCurrentProfile();
 
-    overTitle.textContent = isRecord ? 'Новый личный рекорд!' : 'Авария в час пик!';
+    overTitle.textContent = isFineFail ? 'Лимит штрафов превышен!' : (isRecord ? 'Новый личный рекорд!' : 'Авария в час пик!');
     crashReasonEl.textContent = reason;
     overScore.textContent = finalScore;
     overParks.textContent = parksCount;
@@ -1965,66 +2619,173 @@
     scoreText.textContent = Math.floor(score);
     coinsText.textContent = `${currentAccount.coins} ₸`;
     parksText.textContent = `P: ${parksCount}`;
-    finesText.textContent = `Штраф: ${finesCount}`;
+    finesText.textContent = `${T('fineWord')}: ${finesCount}`;
     speedNum.textContent = kmh;
-    speedPill.classList.toggle('overspeed', kmh > currentStreet.speedLimit + 5);
+    speedPill.classList.toggle('overspeed', kmh >= currentStreet.speedLimit + 10);
 
     if (currentAccount.playStyle === 'levels') {
-      const fineNote = activeLevel.maxFines < 99 ? ` • Штр ≤${activeLevel.maxFines}` : '';
-      goalPill.textContent = `Ур.${activeLevel.num}: P ${parksCount}/${activeLevel.targetParks} • Очки ${Math.floor(score)}/${activeLevel.targetScore}${fineNote}`;
+      const fineNote = activeLevel.maxFines < 99 ? ` • ${T('fineWord')} ≤${activeLevel.maxFines}` : '';
+      goalPill.textContent = `Ур.${activeLevel.num}: P ${parksCount}/${activeLevel.targetParks} • ${Math.floor(score)}/${activeLevel.targetScore}${fineNote}`;
+    } else if (currentAccount.playStyle === 'daily') {
+      const db = (currentAccount.dailyBestDate === DAILY_INFO.key) ? (currentAccount.dailyBestScore || 0) : 0;
+      goalPill.textContent = `📅 ${DAILY_INFO.label} • ${activeWeather.toUpperCase()} • Best: ${Math.max(db, Math.floor(score))}`;
     }
   }
 
   function updateComboBanner() {
-    if (combo >= 2) {
-      comboBanner.textContent = `КОМБО x${combo} ДРИФТ`;
-      comboBanner.classList.add('visible');
-    } else {
-      comboBanner.classList.remove('visible');
-    }
+    if (combo >= 2) { comboBanner.textContent = `КОМБО x${combo} ДРИФТ`; comboBanner.classList.add('visible'); }
+    else comboBanner.classList.remove('visible');
   }
 
-  // ==================== SPAWNERS & LOOP ====================
+  // ==================== SPAWNERS (INCLUDING NEW TRAFFIC LIGHTS, BUS STOPS, ACCIDENTS, DISABLED PARKING!) ====================
   function spawnObstacle() {
-    const laneIdx = Math.floor(Math.random() * 3);
+    const laneIdx = Math.floor(gameRand() * 3);
     const x = LANE_XS[laneIdx];
     const z = -165;
     for (const o of obstacles) { if (o.z < -125 && Math.abs(o.x - x) < 2.6) return; }
-    const roll = Math.random();
-    if (roll < 0.18) {
+    const roll = gameRand();
+    if (roll < 0.16) {
       const g = new THREE.Group();
       const hole = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.0, 0.08, 10), new THREE.MeshLambertMaterial({ color: 0x0f172a })); hole.position.y = 0.04; g.add(hole);
       g.position.set(x, 0, z); dynamicGroup.add(g);
       obstacles.push({ type: 'pothole', mesh: g, x, z, w: 2.1, len: 2.1, vz: 0, nearMissed: false, label: 'Попал в глубокую яму!' });
-    } else if (roll < 0.38) {
+    } else if (roll < 0.36) {
       const mesh = createScooterRiderMesh(); mesh.position.set(x, 0, z); dynamicGroup.add(mesh);
       obstacles.push({ type: 'scooter', mesh, x, baseX: x, z, w: 1.0, len: 1.5, vz: -7, phase: Math.random() * Math.PI * 2, nearMissed: false, label: 'Подрезал самокатчик!' });
-    } else if (roll < 0.60) {
-      const mesh = createCourierMesh(); mesh.position.set(x, 0, z); dynamicGroup.add(mesh);
-      obstacles.push({ type: 'courier', mesh, x, baseX: x, z, w: 1.25, len: 2.1, vz: -11, phase: Math.random() * Math.PI * 2, nearMissed: false, label: 'Подрезал курьер доставки!' });
+    } else if (roll < 0.58) {
+      const startX = PARK_RIGHT - 0.8;
+      const mesh = createCourierMesh(); mesh.position.set(startX, 0, z); dynamicGroup.add(mesh);
+      obstacles.push({ type: 'courier', mesh, x: startX, baseX: LANE_XS[2], z, w: 1.25, len: 2.1, vz: -12, phase: gameRand() * Math.PI * 2, darted: false, nearMissed: false, label: T('mopedCrash') });
     } else if (roll < 0.78) {
-      const mesh = createCarMesh({ id: 'taxi', color: 0xfacc15, w: 1.85, h: 1.15, len: 4.0 }, 'taxi'); mesh.position.set(x, 0, z); dynamicGroup.add(mesh);
-      obstacles.push({ type: 'taxi', mesh, x, z, w: 1.85, len: 4.0, vz: -12, doorOpen: 0, nearMissed: false, label: 'Таксист внезапно открыл дверь!' });
+      // Taxi dropping off a passenger!
+      const mesh = createCarMesh({ id: 'taxi', color: '#facc15', w: 1.85, h: 1.15, len: 4.0 }, 'taxi');
+      const pass = createPersonMesh(0xf43f5e);
+      pass.position.set(1.2, 0, 0.2);
+      pass.visible = false;
+      mesh.add(pass);
+      mesh.userData.passenger = pass;
+      mesh.position.set(x, 0, z); dynamicGroup.add(mesh);
+      obstacles.push({ type: 'taxi', mesh, x, z, w: 1.85, len: 4.0, vz: -11, doorOpen: 0, nearMissed: false, label: 'Таксист высаживал пассажира и открыл дверь!' });
     } else {
-      const colors = [0x64748b, 0xdc2626, 0x2563eb, 0xd97706, 0x94a3b8];
+      const colors = ['#64748b', '#dc2626', '#2563eb', '#d97706', '#94a3b8'];
       const mesh = createCarMesh({ id: 'npc', color: colors[Math.floor(Math.random() * colors.length)], w: 1.85, h: 1.15, len: 4.0 }, 'npc'); mesh.position.set(x, 0, z); dynamicGroup.add(mesh);
       obstacles.push({ type: 'car', mesh, x, z, w: 1.85, len: 4.0, vz: -15 - Math.random() * 4, nearMissed: false, label: 'Влетел в попутку!' });
     }
   }
 
-  function spawnTrafficJam() {
-    const openLane = Math.floor(Math.random() * 3);
-    const colors = [0x475569, 0x991b1b, 0x1e3a8a, 0x78350f];
-    for (let l = 0; l < 3; l++) {
-      if (l === openLane) continue;
-      for (let row = 0; row < 2; row++) {
-        const mesh = createCarMesh({ id: 'jam', color: colors[(l + row) % colors.length], w: 1.85, h: 1.15, len: 4.0 }, 'npc');
-        const zPos = -175 - row * 7.8;
-        mesh.position.set(LANE_XS[l], 0, zPos); dynamicGroup.add(mesh);
-        obstacles.push({ type: 'jam', mesh, x: LANE_XS[l], z: zPos, w: 1.85, len: 4.0, vz: -8, nearMissed: false, label: 'Влетел в плотную пробку!' });
-      }
+  // NEW: Random Road Accident (ДТП) with 2 angled crashed cars, warning triangle & smoke!
+
+  function spawnCrosswalk() {
+    const z = -175;
+    const g = new THREE.Group();
+    const stripeMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+    for (let sx = ROAD_LEFT + 0.9; sx <= ROAD_RIGHT - 0.9; sx += 1.45) {
+      const st = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.04, 3.6), stripeMat);
+      st.position.set(sx, 0.025, 0);
+      g.add(st);
     }
-    speakNavigator('Через двести метров плотная пробка, притормозите', false, false);
+    const signTex = makeSignTexture(['🚶', 'ЗЕБРА'], '#facc15', '#0f172a', '#0f172a', 128, 128);
+    [-1, 1].forEach(side => {
+      const px = side < 0 ? ROAD_LEFT - 1.2 : PARK_RIGHT + 1.2;
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 3.6, 6), new THREE.MeshLambertMaterial({ color: 0x64748b }));
+      pole.position.set(px, 1.8, 0); g.add(pole);
+      const board = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), new THREE.MeshBasicMaterial({ map: signTex, side: THREE.DoubleSide }));
+      board.position.set(px, 3.4, 0); g.add(board);
+    });
+    const ped1 = createPersonMesh(0x38bdf8);
+    ped1.position.set(ROAD_LEFT - 1.4, 0, -0.5);
+    g.add(ped1);
+    const ped2 = createPersonMesh(0xf43f5e);
+    ped2.position.set(ROAD_RIGHT + 1.2, 0, 0.6);
+    g.add(ped2);
+    g.position.set(0, 0, z);
+    dynamicGroup.add(g);
+    crosswalks.push({ mesh: g, z, ped1, ped2, p1x: ROAD_LEFT - 1.4, p2x: ROAD_RIGHT + 1.2, warned: false, checked: false });
+  }
+
+  function spawnAccident() {
+    const laneIdx = Math.floor(Math.random() * 2); // left or middle lane
+    const x = LANE_XS[laneIdx];
+    const z = -185;
+    const g = new THREE.Group();
+
+    const c1 = createCarMesh({ id: 'npc', color: '#dc2626', w: 1.85, h: 1.15, len: 4.0 }, 'npc');
+    c1.rotation.y = 0.42; c1.position.set(-0.3, 0, -1.2); g.add(c1);
+    const c2 = createCarMesh({ id: 'npc', color: '#e2e8f0', w: 1.85, h: 1.15, len: 4.0 }, 'npc');
+    c2.rotation.y = -0.55; c2.position.set(0.4, 0, 1.3); g.add(c2);
+
+    // Red warning triangle behind the crash
+    const tri = new THREE.Mesh(new THREE.ConeGeometry(0.55, 0.9, 3), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+    tri.position.set(0, 0.45, 7.5); g.add(tri);
+
+    // Hazard orange beacon
+    const haz = new THREE.Mesh(new THREE.SphereGeometry(0.35, 8, 8), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
+    haz.position.set(0, 1.8, 0); g.add(haz);
+    g.userData.haz = haz;
+
+    g.position.set(x, 0, z);
+    dynamicGroup.add(g);
+    obstacles.push({ type: 'accident', mesh: g, x, z, w: 2.8, len: 6.2, vz: 0, nearMissed: false, label: 'Врезался в место ДТП на дороге!' });
+    speakNavigator('Внимание, впереди ДТП на полосе, объезжайте', false, false);
+  }
+
+  // NEW: Bus Stop (Остановка) with stopped Almaty Bus + boarding/alighting passengers!
+  function spawnBusStop() {
+    const z = -185;
+    const g = new THREE.Group();
+
+    // Glass bus shelter on right sidewalk
+    const shelterMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
+    const glassMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.4 });
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.8, 6.5), glassMat); backWall.position.set(PARK_RIGHT + 2.6, 1.4, 0); g.add(backWall);
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.18, 6.8), shelterMat); roof.position.set(PARK_RIGHT + 1.5, 2.85, 0); g.add(roof);
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.85), new THREE.MeshBasicMaterial({ map: busStopSignTex })); sign.position.set(PARK_RIGHT + 0.3, 3.2, 3.1); g.add(sign);
+
+    // Waiting & boarding passengers
+    const p1 = createPersonMesh(0x38bdf8); p1.position.set(PARK_RIGHT + 1.0, 0, -1.2); g.add(p1);
+    const p2 = createPersonMesh(0xf59e0b); p2.position.set(PARK_RIGHT + 0.6, 0, 0.5); g.add(p2);
+    const p3 = createPersonMesh(0xec4899); p3.position.set(PARK_RIGHT + 1.1, 0, 1.7); g.add(p3);
+
+    // Stopped City Bus at the bus stop bay!
+    const bus = createCarMesh({ id: 'bus92', color: '#0284c7', w: 2.35, h: 2.25, len: 6.4 }, 'npc');
+    bus.position.set(PARK_CENTER_X - 1.1, 0, 0);
+    g.add(bus);
+
+    g.position.set(0, 0, z);
+    dynamicGroup.add(g);
+    busStops.push({ mesh: g, p2, z });
+
+    // Add hitbox for the stopped bus so player must steer left around it!
+    obstacles.push({
+      type: 'busstop_bus', mesh: bus, worldParent: g, x: PARK_CENTER_X - 1.1, z, w: 2.3, len: 6.2, vz: 0,
+      nearMissed: false, label: 'Влетел в автобус на остановке!'
+    });
+  }
+
+  // NEW: Traffic Light Gantry (Светофор Red / Yellow / Green!)
+  function spawnTrafficLight() {
+    const z = -195;
+    const g = new THREE.Group();
+    const poleMat = new THREE.MeshLambertMaterial({ color: 0x475569 });
+    const pL = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 7.2, 6), poleMat); pL.position.set(ROAD_LEFT - 0.5, 3.6, 0); g.add(pL);
+    const pR = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 7.2, 6), poleMat); pR.position.set(ROAD_RIGHT + 0.5, 3.6, 0); g.add(pR);
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(ROAD_RIGHT - ROAD_LEFT + 1.4, 0.3, 0.3), poleMat); bar.position.set(0, 7.0, 0); g.add(bar);
+
+    // Traffic light housing + 3 glowing bulbs
+    const box = new THREE.Mesh(new THREE.BoxGeometry(1.4, 3.2, 0.5), new THREE.MeshLambertMaterial({ color: 0x0f172a })); box.position.set(0, 6.2, 0.35); g.add(box);
+    const redBulb = new THREE.Mesh(new THREE.SphereGeometry(0.38, 10, 10), new THREE.MeshBasicMaterial({ color: 0xef4444 })); redBulb.position.set(0, 7.1, 0.6); g.add(redBulb);
+    const yelBulb = new THREE.Mesh(new THREE.SphereGeometry(0.38, 10, 10), new THREE.MeshBasicMaterial({ color: 0xfacc15 })); yelBulb.position.set(0, 6.2, 0.6); g.add(yelBulb);
+    const grnBulb = new THREE.Mesh(new THREE.SphereGeometry(0.38, 10, 10), new THREE.MeshBasicMaterial({ color: 0x22c55e })); grnBulb.position.set(0, 5.3, 0.6); g.add(grnBulb);
+
+    // Stop line on road
+    const stopLine = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_RIGHT - ROAD_LEFT, 0.65), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    stopLine.rotation.x = -Math.PI / 2; stopLine.position.set(0, 0.05, 4.5); g.add(stopLine);
+
+    g.position.set(0, 0, z);
+    dynamicGroup.add(g);
+
+    const startPhase = Math.random() < 0.55 ? 0 : 4.2; // sometimes red, sometimes green
+    trafficLights.push({ mesh: g, redBulb, yelBulb, grnBulb, z, phase: startPhase, warned: false, checked: false });
   }
 
   function spawnSpeedTrap() {
@@ -2032,7 +2793,7 @@
     const z = -190;
     const g = new THREE.Group();
     if (isPolice) {
-      const polCar = createCarMesh({ id: 'police', color: 0xf8fafc, w: 1.9, h: 1.18, len: 4.1 }, 'police');
+      const polCar = createCarMesh({ id: 'police', color: '#f8fafc', w: 1.9, h: 1.18, len: 4.1 }, 'police');
       polCar.position.set(PARK_CENTER_X, 0, 0); g.add(polCar);
       g.userData.redLight = polCar.userData.redLight; g.userData.blueLight = polCar.userData.blueLight;
     } else {
@@ -2047,17 +2808,34 @@
     speedTraps.push({ type: isPolice ? 'police' : 'sergek', mesh: g, z, warned: false, urgedBrake: false, checked: false });
   }
 
+  // Parking Spot: 70% normal Green Parking, 30% BLUE DISABLED PARKING TRAP (♿)!
   function spawnParkingSpot() {
+    const isDisabledTrap = Math.random() < 0.30;
     const z = -168;
     const g = new THREE.Group();
     const bayLen = Math.max(7.8, currentCar.len + 3.2);
-    const pad = new THREE.Mesh(new THREE.PlaneGeometry(3.3, bayLen), new THREE.MeshBasicMaterial({ map: parkingFloorTex, transparent: true, opacity: 0.92 }));
+
+    const pad = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.3, bayLen),
+      new THREE.MeshBasicMaterial({ map: isDisabledTrap ? disabledFloorTex : parkingFloorTex, transparent: true, opacity: 0.94 })
+    );
     pad.rotation.x = -Math.PI / 2; pad.position.y = 0.07; g.add(pad);
-    const sideBar = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, bayLen), new THREE.MeshBasicMaterial({ color: 0x4ade80 })); sideBar.position.set(-1.65, 0.08, 0); g.add(sideBar);
+
+    const sideBar = new THREE.Mesh(
+      new THREE.BoxGeometry(0.18, 0.14, bayLen),
+      new THREE.MeshBasicMaterial({ color: isDisabledTrap ? 0x3b82f6 : 0x4ade80 })
+    );
+    sideBar.position.set(-1.65, 0.08, 0); g.add(sideBar);
+
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 4.4, 6), new THREE.MeshLambertMaterial({ color: 0xe2e8f0 })); pole.position.set(1.7, 2.2, 0); g.add(pole);
-    const banner = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.45), new THREE.MeshBasicMaterial({ map: parkingArchTex })); banner.position.set(0.2, 4.5, 0); g.add(banner);
+    const banner = new THREE.Mesh(
+      new THREE.PlaneGeometry(4.6, 1.45),
+      new THREE.MeshBasicMaterial({ map: isDisabledTrap ? disabledArchTex : parkingArchTex })
+    );
+    banner.position.set(0.2, 4.5, 0); g.add(banner);
+
     g.position.set(PARK_CENTER_X, 0, z); dynamicGroup.add(g);
-    parkingSpots.push({ mesh: g, pad, z, len: bayLen, parked: false, missed: false, warned: false });
+    parkingSpots.push({ mesh: g, pad, z, len: bayLen, isDisabled: isDisabledTrap, parked: false, missed: false, warned: false });
   }
 
   function spawnCoin() {
@@ -2086,9 +2864,10 @@
     const mapY = (z) => 110 + (z / 175) * 100;
     const mapX = (x) => cx + (x / 9.9) * 20;
 
-    obstacles.forEach(o => { const y = mapY(o.z); if (y > 4 && y < h - 4) { mmCtx.fillStyle = o.type === 'jam' ? '#ef4444' : '#f59e0b'; mmCtx.fillRect(mapX(o.x) - 2, y - 2, 4, 4); } });
-    parkingSpots.forEach(p => { if (!p.parked) { const y = mapY(p.z); if (y > 4 && y < h - 4) { mmCtx.fillStyle = '#22c55e'; mmCtx.fillRect(cx + 16, y - 4, 9, 8); } } });
+    obstacles.forEach(o => { const y = mapY(o.z); if (y > 4 && y < h - 4) { mmCtx.fillStyle = o.type === 'accident' ? '#ef4444' : '#f59e0b'; mmCtx.fillRect(mapX(o.x) - 2, y - 2, 4, 4); } });
+    parkingSpots.forEach(p => { if (!p.parked) { const y = mapY(p.z); if (y > 4 && y < h - 4) { mmCtx.fillStyle = p.isDisabled ? '#3b82f6' : '#22c55e'; mmCtx.fillRect(cx + 16, y - 4, 9, 8); } } });
     speedTraps.forEach(t => { const y = mapY(t.z); if (y > 4 && y < h - 4) { mmCtx.fillStyle = Math.floor(performance.now() / 160) % 2 === 0 ? '#ef4444' : '#3b82f6'; mmCtx.beginPath(); mmCtx.arc(cx, y, 4.5, 0, Math.PI * 2); mmCtx.fill(); } });
+    trafficLights.forEach(tl => { const y = mapY(tl.z); if (y > 4 && y < h - 4) { mmCtx.fillStyle = tl.isRed ? '#ef4444' : '#22c55e'; mmCtx.fillRect(cx - 16, y - 1, 32, 3); } });
 
     const px = mapX(player.x);
     mmCtx.fillStyle = '#38bdf8'; mmCtx.beginPath(); mmCtx.moveTo(px, 104); mmCtx.lineTo(px - 4.5, 114); mmCtx.lineTo(px + 4.5, 114); mmCtx.closePath(); mmCtx.fill();
@@ -2099,6 +2878,7 @@
   function update(dt) {
     if (mode === 'auth' || mode === 'menu') {
       scrollWorld(14, dt);
+      animateWeatherParticles(dt, 14);
       camera.position.set(Math.sin(performance.now() * 0.0004) * 2.4, 5.8, 12.2);
       camera.lookAt(0, 2.2, -32);
       drawMinimap();
@@ -2106,12 +2886,15 @@
     }
     if (mode !== 'playing') return;
 
-    const minSpeed = 12; const maxSpeed = 62;
-    const cruiseSpeed = currentStreet.baseSpeed + (currentAccount.playStyle === 'levels' ? activeLevel.speedBoost : 0);
+    const minSpeed = 10; const maxSpeed = 62;
+    const cruiseSpeed = currentStreet.baseSpeed;
+    const brakeMult = activeWeather === 'ice' ? 0.55 : (activeWeather === 'rain' ? 0.82 : 1.0);
     if (input.gas) speed = Math.min(maxSpeed, speed + 26 * dt);
-    else if (input.brake) speed = Math.max(minSpeed, speed - 36 * dt);
-    else if (player.drifting) speed = Math.max(minSpeed + 4, speed - 14 * dt);
+    else if (input.brake) speed = Math.max(minSpeed, speed - 38 * brakeMult * dt);
+    else if (player.drifting) speed = Math.max(minSpeed + 4, speed - 14 * brakeMult * dt);
     else speed += (cruiseSpeed - speed) * dt * 0.45;
+
+    animateWeatherParticles(dt, effSpeed);
 
     const effSpeed = speed;
     distance += effSpeed * dt;
@@ -2133,7 +2916,8 @@
     } else {
       const boost = player.drifting ? 1.32 : 1.0;
       const targetVx = steerDir * currentCar.steerSpeed * boost;
-      player.vx += (targetVx - player.vx) * Math.min(1, dt * (player.drifting ? 7.5 : 13));
+      const steerGrip = activeWeather === 'ice' ? 4.2 : (player.drifting ? 7.5 : 13);
+      player.vx += (targetVx - player.vx) * Math.min(1, dt * steerGrip);
       player.x = clamp(player.x + player.vx * dt, ROAD_LEFT + currentCar.w * 0.52, PARK_RIGHT - currentCar.w * 0.52);
       const targetYaw = -(player.vx / currentCar.steerSpeed) * (player.drifting ? 0.42 : 0.16);
       player.yaw += (targetYaw - player.yaw) * Math.min(1, dt * 11);
@@ -2141,8 +2925,7 @@
     }
 
     if (playerMesh) {
-      playerMesh.position.x = player.x;
-      playerMesh.rotation.y = player.yaw;
+      playerMesh.position.x = player.x; playerMesh.rotation.y = player.yaw;
       playerMesh.visible = !(player.invuln > 0 && Math.floor(player.invuln * 16) % 2 === 0);
     }
     if (armorRingMesh) { armorRingMesh.position.x = player.x; armorRingMesh.visible = player.armor > 0; }
@@ -2150,47 +2933,146 @@
     scrollWorld(effSpeed, dt);
 
     if (currentAccount.playStyle !== 'free') {
-      spawnObsTimer -= dt;
-      if (spawnObsTimer <= 0) { spawnObstacle(); spawnObsTimer = currentStreet.spawnRate * (0.74 + Math.random() * 0.52); }
-      spawnJamTimer -= dt;
-      if (spawnJamTimer <= 0) { spawnTrafficJam(); spawnJamTimer = 15 + Math.random() * 9; }
+      spawnObsTimer -= dt; if (spawnObsTimer <= 0) { spawnObstacle(); spawnObsTimer = currentStreet.spawnRate * (0.78 + Math.random() * 0.5); }
+      spawnAccidentTimer -= dt; if (spawnAccidentTimer <= 0) { spawnAccident(); spawnAccidentTimer = 16 + gameRand() * 10; }
+      spawnBusStopTimer -= dt; if (spawnBusStopTimer <= 0) { spawnBusStop(); spawnBusStopTimer = 11 + gameRand() * 6; }
+      spawnCrosswalkTimer -= dt; if (spawnCrosswalkTimer <= 0) { spawnCrosswalk(); spawnCrosswalkTimer = 14 + gameRand() * 8; }
     }
-    spawnTrapTimer -= dt;
-    if (spawnTrapTimer <= 0) { spawnSpeedTrap(); spawnTrapTimer = 9.5 + Math.random() * 5.5; }
-    spawnParkTimer -= dt;
-    if (spawnParkTimer <= 0) { spawnParkingSpot(); spawnParkTimer = 4.4 + Math.random() * 2.0; }
-    spawnCoinTimer -= dt;
-    if (spawnCoinTimer <= 0) { spawnCoin(); spawnCoinTimer = 1.15 + Math.random() * 1.0; }
+    spawnTrapTimer -= dt; if (spawnTrapTimer <= 0) { spawnSpeedTrap(); spawnTrapTimer = 11 + gameRand() * 6; }
+    spawnLightTimer -= dt; if (spawnLightTimer <= 0) { spawnTrafficLight(); spawnLightTimer = 13 + gameRand() * 7; }
+    spawnParkTimer -= dt; if (spawnParkTimer <= 0) { spawnParkingSpot(); spawnParkTimer = 4.4 + gameRand() * 2.2; }
+    spawnCoinTimer -= dt; if (spawnCoinTimer <= 0) { spawnCoin(); spawnCoinTimer = 1.2 + Math.random() * 1.0; }
 
     const kmh = Math.round(speed * 2.1);
     const flashBlink = Math.floor(performance.now() / 130) % 2 === 0;
+    if (kmh < 28 && player.parkAnim <= 0) {
+      slowDriveTimer += dt;
+      if (slowDriveTimer > 2.2) {
+        slowDriveTimer = 0;
+        triggerRoadRage('slow', Math.random() < 0.35 ? 'moped' : 'car');
+      }
+    } else {
+      slowDriveTimer = Math.max(0, slowDriveTimer - dt * 1.5);
+    }
+
+    // Update Traffic Lights (Red / Yellow / Green)
+    for (let i = trafficLights.length - 1; i >= 0; i--) {
+      const tl = trafficLights[i];
+      tl.z += effSpeed * dt; tl.mesh.position.z = tl.z;
+      tl.phase = (tl.phase + dt) % 9.0; // 0..3.6 RED, 3.6..4.6 YELLOW, 4.6..9.0 GREEN
+      const isRed = tl.phase < 3.6;
+      const isYel = tl.phase >= 3.6 && tl.phase < 4.6;
+      tl.isRed = isRed;
+      tl.redBulb.material.color.setHex(isRed ? 0xef4444 : 0x3f1d1d);
+      tl.yelBulb.material.color.setHex(isYel ? 0xfacc15 : 0x423815);
+      tl.grnBulb.material.color.setHex(!isRed && !isYel ? 0x22c55e : 0x143321);
+
+      if (!tl.warned && tl.z > -135 && isRed) {
+        tl.warned = true;
+        speakNavigator(T('navRed'), true, true);
+      }
+      if (!tl.checked && tl.z >= -1.0) {
+        tl.checked = true;
+        if (isRed && kmh > 32) {
+          finesCount += 1; payFine(40); combo = 0; updateComboBanner();
+          sfxSiren(); triggerRedFlash(); haptic('error');
+          showFloat('КРАСНЫЙ СВЕТ! ШТРАФ -40 ₸', '#f87171');
+          triggerRoadRage('violation', 'car');
+          if (currentAccount.playStyle === 'levels' && finesCount > activeLevel.maxFines) {
+            triggerGameOver(`Лимит штрафов уровня (${activeLevel.maxFines}) превышен!`, true); return;
+          }
+        } else if (!isRed) {
+          score += 30; addCoins(5); showFloat('ЗЕЛЁНЫЙ! +5 ₸', '#4ade80');
+        }
+      }
+      if (tl.z > 24) { dynamicGroup.remove(tl.mesh); trafficLights.splice(i, 1); }
+    }
+
+    // Update Bus Stops
+    for (let i = busStops.length - 1; i >= 0; i--) {
+      const bs = busStops[i];
+      bs.z += effSpeed * dt; bs.mesh.position.z = bs.z;
+      // Animate boarding passenger stepping toward the bus
+      bs.p2.position.x = PARK_RIGHT + 0.4 + Math.sin(performance.now() * 0.004) * 0.55;
+      if (bs.z > 28) { dynamicGroup.remove(bs.mesh); busStops.splice(i, 1); }
+    }
+
+    // Update Zebra Crosswalks & Pedestrians
+    for (let i = crosswalks.length - 1; i >= 0; i--) {
+      const cw = crosswalks[i];
+      cw.z += effSpeed * dt;
+      cw.mesh.position.z = cw.z;
+      cw.p1x += dt * 2.1; if (cw.p1x > ROAD_RIGHT + 1.8) cw.p1x = ROAD_LEFT - 1.8;
+      cw.p2x -= dt * 1.9; if (cw.p2x < ROAD_LEFT - 1.8) cw.p2x = ROAD_RIGHT + 1.8;
+      cw.ped1.position.x = cw.p1x;
+      cw.ped2.position.x = cw.p2x;
+
+      if (!cw.warned && cw.z > -125) {
+        cw.warned = true;
+        speakNavigator(T('navZebra'), true, false);
+      }
+      const p1On = cw.p1x > ROAD_LEFT + 0.3 && cw.p1x < ROAD_RIGHT - 0.3;
+      const p2On = cw.p2x > ROAD_LEFT + 0.3 && cw.p2x < ROAD_RIGHT - 0.3;
+      const p1Danger = p1On && Math.abs(player.x - cw.p1x) < 2.9;
+      const p2Danger = p2On && Math.abs(player.x - cw.p2x) < 2.9;
+      const pedInMyWay = p1Danger || p2Danger;
+
+      if (Math.abs(cw.z) < 1.2 && player.invuln <= 0 && currentAccount.playStyle !== 'free') {
+        if ((p1On && Math.abs(player.x - cw.p1x) < 1.2) || (p2On && Math.abs(player.x - cw.p2x) < 1.2)) {
+          haptic('heavy');
+          if (player.armor > 0) { player.armor--; player.invuln = 1.6; sfxArmorHit(); shakeTime = 0.28; showFloat('БРОНЯ!', '#fbbf24'); }
+          else { triggerGameOver(T('zebraCrash'), false); return; }
+        }
+      }
+      if (!cw.checked && cw.z >= 0.8) {
+        cw.checked = true;
+        if (pedInMyWay && kmh > 42) {
+          finesCount += 1; payFine(40); combo = 0; updateComboBanner();
+          sfxSiren(); triggerRedFlash(); haptic('error');
+          showFloat(T('zebraFine'), '#f87171');
+          triggerRoadRage('cutoff', 'car');
+          if (currentAccount.playStyle === 'levels' && finesCount > activeLevel.maxFines) {
+            triggerGameOver(`Лимит штрафов уровня (${activeLevel.maxFines}) превышен!`, true); return;
+          }
+        } else if (pedInMyWay && kmh <= 42) {
+          score += 60; addCoins(15); haptic('success');
+          showFloat(T('zebraGood'), '#4ade80');
+        }
+      }
+      if (cw.z > 24) { dynamicGroup.remove(cw.mesh); crosswalks.splice(i, 1); }
+    }
+
+    // Check Friend Challenge Beaten
+    if (activeChallenge && !challengeBeaten && Math.floor(score) > activeChallenge.score) {
+      challengeBeaten = true;
+      addCoins(100); sfxWin(); haptic('success');
+      showFloat(T('chBeaten'), '#fde047');
+      hudChallengePill.textContent = '🏆 ' + activeChallenge.name + ' OK!';
+    }
+
+
+    // Update Speed Traps (KZ +10 km/h real rule!)
     for (let i = speedTraps.length - 1; i >= 0; i--) {
       const t = speedTraps[i];
       t.z += effSpeed * dt; t.mesh.position.z = t.z;
-      if (t.type === 'police' && t.mesh.userData.redLight) {
-        t.mesh.userData.redLight.visible = flashBlink; t.mesh.userData.blueLight.visible = !flashBlink;
-      }
+      if (t.type === 'police' && t.mesh.userData.redLight) { t.mesh.userData.redLight.visible = flashBlink; t.mesh.userData.blueLight.visible = !flashBlink; }
       if (!t.warned && t.z > -155) {
         t.warned = true;
-        const sp = kmh > currentStreet.speedLimit + 3;
+        const sp = kmh >= currentStreet.speedLimit + 10;
         const tail = sp ? ', сбавьте скорость!' : '';
         speakNavigator(t.type === 'police' ? `Через триста метров пост полиции, ограничение ${currentStreet.speedLimit}${tail}` : `Через триста метров камера Сергек, ограничение ${currentStreet.speedLimit}${tail}`, true, sp);
-      } else if (!t.urgedBrake && t.z > -72 && kmh > currentStreet.speedLimit + 5) {
-        t.urgedBrake = true;
-        speakNavigator('Сбавьте скорость, впереди камера!', true, true);
+      } else if (!t.urgedBrake && t.z > -72 && kmh >= currentStreet.speedLimit + 10) {
+        t.urgedBrake = true; speakNavigator('Сбавьте скорость, впереди камера!', true, true);
       }
       if (!t.checked && t.z >= -1.5) {
         t.checked = true;
-        if (kmh > currentStreet.speedLimit + 5) {
+        if (kmh >= currentStreet.speedLimit + 10) {
           const fine = t.type === 'police' ? 35 : 25;
-          finesCount += 1;
-          payFine(fine);
-          combo = 0; updateComboBanner();
+          finesCount += 1; payFine(fine); combo = 0; updateComboBanner();
           sfxSiren(); triggerRedFlash();
-          showFloat(`ШТРАФ! -${fine} ₸`, '#f87171');
+          showFloat(`ШТРАФ (${kmh} км/ч)! -${fine} ₸`, '#f87171');
           if (currentAccount.playStyle === 'levels' && finesCount > activeLevel.maxFines) {
-            triggerGameOver(`Превышен лимит штрафов уровня (${activeLevel.maxFines})!`);
-            return;
+            triggerGameOver(`Лимит штрафов уровня (${activeLevel.maxFines}) превышен!`, true); return;
           }
         } else {
           score += 40; addCoins(5); showFloat('ПРОЕХАЛ ЧИСТО! +5 ₸', '#38bdf8');
@@ -2199,31 +3081,48 @@
       if (t.z > 24) { dynamicGroup.remove(t.mesh); speedTraps.splice(i, 1); }
     }
 
+    // Update Parking Spots (Green = Reward, Blue ♿ = PENALTY!)
     for (let i = parkingSpots.length - 1; i >= 0; i--) {
       const p = parkingSpots[i];
       p.z += effSpeed * dt; p.mesh.position.z = p.z;
-      if (!p.warned && p.z > -115) { p.warned = true; speakNavigator('Через сто метров справа свободное место парковки', false, false); }
+      if (!p.warned && p.z > -115 && !p.isDisabled) { p.warned = true; speakNavigator('Через сто метров справа свободное место парковки', false, false); }
       if (!p.parked && !p.missed) {
         if (Math.abs(player.x - PARK_CENTER_X) < 2.1 && Math.abs(p.z) < p.len * 0.52) {
-          p.parked = true; parksCount += 1; currentAccount.totalParks += 1; combo += 1;
-          const isDriftPark = player.drifting;
-          const bonus = Math.round((isDriftPark ? 250 : 160) * combo * currentCar.scoreMult);
-          const gain = isDriftPark ? 30 : 20;
-          score += bonus; addCoins(gain);
-          player.parkAnim = 0.36; player.parkTargetX = PARK_CENTER_X; player.invuln = 1.25;
-          sfxPark(combo);
-          showFloat(isDriftPark ? `ДРИФТ ПАРКОВКА! +${gain} ₸` : `ЗАПАРКОВАН! +${gain} ₸`, '#4ade80');
-          updateComboBanner();
+          p.parked = true;
+          if (p.isDisabled) {
+            // TRAP! Parked on Disabled Spot ♿
+            finesCount += 1;
+            payFine(50);
+            combo = 0; updateComboBanner();
+            speed = Math.max(12, speed * 0.65);
+            shakeTime = 0.3;
+            sfxSiren(); triggerRedFlash();
+            showFloat('♿ МЕСТО ДЛЯ ИНВАЛИДОВ! ШТРАФ -50 ₸', '#60a5fa');
+            speakNavigator('Нельзя парковаться на месте для инвалидов, штраф пятьдесят тенге', true, true);
+            if (currentAccount.playStyle === 'levels' && finesCount > activeLevel.maxFines) {
+              triggerGameOver('Штраф за парковку на месте для инвалидов!', true); return;
+            }
+          } else {
+            parksCount += 1; currentAccount.totalParks += 1; combo += 1;
+            const isDriftPark = player.drifting;
+            const bonus = Math.round((isDriftPark ? 250 : 160) * combo * currentCar.scoreMult);
+            const gain = isDriftPark ? 30 : 20;
+            score += bonus; addCoins(gain);
+            player.parkAnim = 0.36; player.parkTargetX = PARK_CENTER_X; player.invuln = 1.25;
+            sfxPark(combo);
+            showFloat(isDriftPark ? `ДРИФТ ПАРКОВКА! +${gain} ₸` : `ЗАПАРКОВАН! +${gain} ₸`, '#4ade80');
+            updateComboBanner();
+          }
         } else if (p.z > p.len * 0.65) {
-          p.missed = true; if (combo > 0) { combo = 0; updateComboBanner(); }
+          p.missed = true; if (!p.isDisabled && combo > 0) { combo = 0; updateComboBanner(); }
         }
       }
       if (p.z > 24) { dynamicGroup.remove(p.mesh); parkingSpots.splice(i, 1); }
     }
 
+    // Coins
     for (let i = coins.length - 1; i >= 0; i--) {
-      const c = coins[i];
-      c.z += effSpeed * dt; c.mesh.position.z = c.z; c.mesh.rotation.z += dt * 4.5;
+      const c = coins[i]; c.z += effSpeed * dt; c.mesh.position.z = c.z; c.mesh.rotation.z += dt * 4.5;
       if (!c.collected && Math.abs(player.x - c.x) < currentCar.w * 1.15 && Math.abs(c.z) < currentCar.len * 0.85) {
         c.collected = true; score += 30; addCoins(10); sfxCoin(); showFloat('+10 ₸', '#fbbf24');
         dynamicGroup.remove(c.mesh); coins.splice(i, 1); continue;
@@ -2231,13 +3130,25 @@
       if (c.z > 20) { dynamicGroup.remove(c.mesh); coins.splice(i, 1); }
     }
 
+    // Obstacles
     for (let i = obstacles.length - 1; i >= 0; i--) {
       const o = obstacles[i];
-      o.z += (effSpeed + o.vz) * dt;
-      if (o.type === 'scooter') { o.phase += dt * 3.4; o.x = clamp(o.baseX + Math.sin(o.phase) * 1.85, ROAD_LEFT + 1.0, ROAD_RIGHT - 1.0); }
-      else if (o.type === 'courier') { o.phase += dt * 2.6; o.x = clamp(o.baseX + Math.sin(o.phase) * 2.2, ROAD_LEFT + 1.1, ROAD_RIGHT - 1.1); }
-      else if (o.type === 'taxi' && o.z > -42) { o.doorOpen = Math.min(1, o.doorOpen + dt * 3.5); if (o.mesh.userData.doorPivot) o.mesh.userData.doorPivot.rotation.y = o.doorOpen * 1.15; }
-      o.mesh.position.set(o.x, 0, o.z);
+      if (o.type === 'busstop_bus') {
+        o.z = o.worldParent.position.z;
+      } else {
+        o.z += (effSpeed + o.vz) * dt;
+        if (o.type === 'scooter') { o.phase += dt * 3.4; o.x = clamp(o.baseX + Math.sin(o.phase) * 1.85, ROAD_LEFT + 1.0, ROAD_RIGHT - 1.0); }
+        else if (o.type === 'courier') { if (!o.darted && o.z > -75) { o.darted = true; o.baseX = LANE_XS[1]; speakNavigator(T('navMoped'), false, false); } o.phase += dt * 2.6; o.x = clamp(o.baseX + Math.sin(o.phase) * 2.2, ROAD_LEFT + 1.1, ROAD_RIGHT - 1.1); }
+        else if (o.type === 'taxi' && o.z > -44) {
+          o.doorOpen = Math.min(1, o.doorOpen + dt * 3.5);
+          if (o.mesh.userData.doorPivot) o.mesh.userData.doorPivot.rotation.y = o.doorOpen * 1.15;
+          if (o.mesh.userData.passenger) { o.mesh.userData.passenger.visible = o.doorOpen > 0.4; o.mesh.userData.passenger.position.x = 1.1 + o.doorOpen * 0.8; }
+        } else if (o.type === 'accident' && o.mesh.userData.haz) {
+          o.mesh.userData.haz.visible = flashBlink;
+          if (Math.random() < 0.2) spawnSmoke(o.x, o.z);
+        }
+        o.mesh.position.set(o.x, 0, o.z);
+      }
 
       let hitX = o.x; let hitW = o.w * 0.84;
       if (o.type === 'taxi' && o.doorOpen > 0.35) { hitW += 1.0 * o.doorOpen; hitX += 0.5 * o.doorOpen; }
@@ -2246,14 +3157,18 @@
 
       if (ox && oz && player.invuln <= 0) {
         if (o.type === 'pothole' && currentCar.id === 'bus92') { dynamicGroup.remove(o.mesh); obstacles.splice(i, 1); showFloat('АВТОБУСУ ПОФИГ!', '#38bdf8'); continue; }
-        if (player.armor > 0) { player.armor -= 1; player.invuln = 1.3; shakeTime = 0.25; sfxArmorHit(); showFloat('БРОНЯ СПАСЛА!', '#fbbf24'); dynamicGroup.remove(o.mesh); obstacles.splice(i, 1); continue; }
-        triggerGameOver(o.label); return;
+        if (player.armor > 0) {
+          player.armor -= 1; player.invuln = 1.3; shakeTime = 0.25; sfxArmorHit(); showFloat('БРОНЯ СПАСЛА!', '#fbbf24');
+          if (o.type !== 'busstop_bus') dynamicGroup.remove(o.mesh);
+          obstacles.splice(i, 1); continue;
+        }
+        triggerGameOver(o.label, false); return;
       }
       if (!o.nearMissed && !ox && Math.abs(o.z) < 2.2) {
         const gap = Math.abs(player.x - hitX) - (currentCar.w * 0.78 + hitW) * 0.5;
-        if (gap > 0 && gap < 1.35) { o.nearMissed = true; score += 50; addCoins(5); sfxNearMiss(); showFloat('ОПАСНО! +5 ₸', '#38bdf8'); }
+        if (gap > 0 && gap < 1.35) { o.nearMissed = true; score += 50; addCoins(5); sfxNearMiss(); haptic('light'); showFloat('ОПАСНО! +5 ₸', '#38bdf8'); if (o.type !== 'pothole' && o.type !== 'accident') triggerRoadRage('cutoff', (o.type === 'courier' || o.type === 'scooter') ? 'moped' : 'car'); }
       }
-      if (o.z > 22) { dynamicGroup.remove(o.mesh); obstacles.splice(i, 1); }
+      if (o.z > 24) { if (o.type !== 'busstop_bus') dynamicGroup.remove(o.mesh); obstacles.splice(i, 1); }
     }
 
     for (let i = smokes.length - 1; i >= 0; i--) {
@@ -2261,10 +3176,8 @@
       if (s.life <= 0) { dynamicGroup.remove(s.mesh); smokes.splice(i, 1); }
     }
 
-    // Check Campaign Level Win Condition!
     if (currentAccount.playStyle === 'levels' && parksCount >= activeLevel.targetParks && score >= activeLevel.targetScore) {
-      triggerLevelComplete();
-      return;
+      triggerLevelComplete(); return;
     }
 
     const camOffsets = [{ y: 5.4, z: 10.6, lookZ: -28 }, { y: 3.6, z: 7.4, lookZ: -32 }, { y: 10.5, z: 12.0, lookZ: -16 }];
@@ -2289,24 +3202,13 @@
     }
   }
 
-  function resize() {
-    const w = window.innerWidth; const h = window.innerHeight;
-    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
-  }
-
-  function loop(now) {
-    const dt = Math.min(0.05, (now - lastTime) / 1000);
-    lastTime = now;
-    update(dt);
-    renderer.render(scene, camera);
-    rafId = requestAnimationFrame(loop);
-  }
+  function resize() { const w = window.innerWidth; const h = window.innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  function loop(now) { const dt = Math.min(0.05, (now - lastTime) / 1000); lastTime = now; update(dt); renderer.render(scene, camera); rafId = requestAnimationFrame(loop); }
 
   function updateControlVisuals() {
     btnLeft.classList.toggle('active', input.left); btnRight.classList.toggle('active', input.right);
     btnDrift.classList.toggle('active', input.drift); btnGas.classList.toggle('active', input.gas); btnBrake.classList.toggle('active', input.brake);
   }
-
   function bindHold(el, key) {
     const down = (e) => { e.preventDefault(); if (mode !== 'playing') return; ensureAudio(); input[key] = true; updateControlVisuals(); };
     const up = (e) => { e.preventDefault(); input[key] = false; updateControlVisuals(); };
@@ -2336,11 +3238,10 @@
     else if (e.code === 'Space') { input.drift = false; updateControlVisuals(); }
   });
 
-  // ==================== AUTH HANDLERS ====================
+  // Auth & UI listeners
   function setAuthMode(m) {
     authMode = m;
-    tabRegisterBtn.classList.toggle('selected', m === 'register');
-    tabLoginBtn.classList.toggle('selected', m === 'login');
+    tabRegisterBtn.classList.toggle('selected', m === 'register'); tabLoginBtn.classList.toggle('selected', m === 'login');
     districtGroup.style.display = m === 'register' ? 'block' : 'none';
     authSubmitBtn.textContent = m === 'register' ? 'Создать профиль и играть!' : 'Войти в свой профиль';
   }
@@ -2348,7 +3249,7 @@
   tabLoginBtn.addEventListener('click', () => setAuthMode('login'));
 
   function enterMenuWithAccount(acc) {
-    currentAccount = acc;
+    currentAccount = ensureProfileDefaults(acc);
     currentStreet = getStreet(acc.playStyle === 'levels' ? getLevel(acc.selectedLevel).streetId : acc.selectedStreet);
     currentCar = getCar(acc.selectedCar);
     populateStreetScenery(currentStreet);
@@ -2364,110 +3265,56 @@
     const nick = (authNick.value || '').trim().replace(/^@+/, '');
     const pin = (authPin.value || '').trim();
     if (nick.length < 2) { showToast('Введи ник минимум из 2 символов'); return; }
-    if (pin.length < 4) { showToast('PIN код должен быть минимум 4 цифры'); return; }
-
+    if (pin.length < 4) { showToast('PIN код минимум 4 цифры'); return; }
     const key = nick.toLowerCase();
     const map = loadAllLocalAccounts();
-
     if (authMode === 'register') {
-      if (map[key]) { showToast('Такой ник уже занят! Переключись на «Уже играл»'); return; }
+      if (map[key]) { showToast('Ник уже занят! Переключись на «Уже играл»'); return; }
       const fresh = makeFreshProfile(nick, authDistrict.value, pin, false);
-      currentAccount = fresh;
-      persistCurrentProfile();
-      showToast(`Профиль @${nick} создан!`);
-      enterMenuWithAccount(fresh);
+      currentAccount = fresh; persistCurrentProfile(); showToast(`Профиль @${nick} создан!`); enterMenuWithAccount(fresh);
     } else {
       if (map[key]) {
         if (map[key].pin !== pin) { showToast('Неверный PIN код!'); return; }
         try { localStorage.setItem(CURRENT_USER_KEY, key); } catch (e) {}
-        showToast(`С возвращением, @${map[key].nick}!`);
         enterMenuWithAccount(map[key]);
       } else {
         const cloud = await fetchCloudProfile(key, pin);
         if (cloud === 'WRONG_PIN') { showToast('Неверный PIN код!'); return; }
-        if (cloud) {
-          currentAccount = cloud;
-          persistCurrentProfile();
-          showToast(`Загружен профиль @${cloud.nick}!`);
-          enterMenuWithAccount(cloud);
-        } else {
-          showToast('Профиль не найден. Создай новый!');
-        }
+        if (cloud) { currentAccount = cloud; persistCurrentProfile(); enterMenuWithAccount(cloud); }
+        else showToast('Профиль не найден. Создай новый!');
       }
     }
   });
 
-  guestBtn.addEventListener('click', () => {
-    const freshGuest = makeFreshProfile('Гость', 'Алматы', '', true);
-    enterMenuWithAccount(freshGuest);
-  });
-
+  guestBtn.addEventListener('click', () => enterMenuWithAccount(makeFreshProfile('Гость', 'Алматы', '', true)));
   logoutBtn.addEventListener('click', () => {
     try { localStorage.removeItem(CURRENT_USER_KEY); } catch (e) {}
-    currentAccount = null;
-    mode = 'auth';
-    startOverlay.classList.add('hidden');
-    authOverlay.classList.remove('hidden');
-    authNick.value = '';
-    authPin.value = '';
-    setAuthMode('register');
+    currentAccount = null; mode = 'auth'; startOverlay.classList.add('hidden'); authOverlay.classList.remove('hidden');
+    authNick.value = ''; authPin.value = ''; setAuthMode('register');
   });
+
+  openTuningBtn.addEventListener('click', () => { renderTuningMenu(); tuningOverlay.classList.remove('hidden'); });
+  closeTuningBtn.addEventListener('click', () => tuningOverlay.classList.add('hidden'));
+
+  openLbBtn.addEventListener('click', () => { lbOverlay.classList.remove('hidden'); renderLeaderboard(); });
+  lbTabPlayers.addEventListener('click', () => { lbTab = 'players'; renderLeaderboard(); });
+  lbTabDistricts.addEventListener('click', () => { lbTab = 'districts'; renderLeaderboard(); });
+  closeLbBtn.addEventListener('click', () => lbOverlay.classList.add('hidden'));
 
   function copyShareText() {
     const lvlInfo = currentAccount.playStyle === 'levels' ? `Уровень ${activeLevel.num}/8` : currentStreet.name;
-    const shareText = `Погонял в «Парковку в час пик: Алматы» (@${currentAccount.nick}, ${lvlInfo}, ${currentCar.name}): ${Math.floor(score)} очков, парковок: ${parksCount}, штрафов: ${finesCount}. Кто побьёт?`;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(shareText).then(() => showToast('Текст скопирован для Threads!')).catch(() => fallbackCopy(shareText));
-    } else fallbackCopy(shareText);
+    const shareText = `Погонял в «Парковку в час пик: Алматы» (@${currentAccount.nick}, ${currentAccount.district}, ${currentCar.name} [${currentAccount.selectedPlate}]): ${lvlInfo}, ${Math.floor(score)} очков, парковок: ${parksCount}, штрафов: ${finesCount}. Кто побьёт?`;
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(shareText).then(() => showToast('Скопировано для Threads!')).catch(() => fallbackCopy(shareText));
+    else fallbackCopy(shareText);
   }
-  function fallbackCopy(text) {
-    const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); showToast('Скопировано для Threads!'); } catch (e) {}
-    document.body.removeChild(ta);
-  }
+  function fallbackCopy(text) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); showToast('Скопировано!'); } catch (e) {} document.body.removeChild(ta); }
 
-  function pauseGame() {
-    if (mode !== 'playing') return;
-    mode = 'paused';
-    pauseStreetInfo.textContent = `${currentStreet.name} (${currentCar.name})`;
-    pauseOverlay.classList.remove('hidden');
-    input.left = input.right = input.drift = input.gas = input.brake = false;
-    updateControlVisuals();
-  }
-
-  function resumeGame() {
-    if (mode !== 'paused') return;
-    mode = 'playing';
-    pauseOverlay.classList.add('hidden');
-    lastTime = performance.now();
-  }
-
-  function goToMenu() {
-    mode = 'menu';
-    pauseOverlay.classList.add('hidden');
-    winOverlay.classList.add('hidden');
-    gameOverOverlay.classList.add('hidden');
-    startOverlay.classList.remove('hidden');
-    renderMenus();
-  }
-
-  openLbBtn.addEventListener('click', openLeaderboard);
-  closeLbBtn.addEventListener('click', () => lbOverlay.classList.add('hidden'));
-  voiceTestBtn.addEventListener('click', () => {
-    ensureAudio();
-    if (currentAccount) currentAccount.muted = false;
-    soundBtn.textContent = '🔊';
-    sfxRadarPing(false);
-    speakNavigator('Навигатор включён. Впереди камера Сергек, ограничение шестьдесят.', false, true);
-  });
+  function pauseGame() { if (mode !== 'playing') return; mode = 'paused'; pauseStreetInfo.textContent = `${currentStreet.name} (${currentCar.name})`; pauseOverlay.classList.remove('hidden'); input.left = input.right = input.drift = input.gas = input.brake = false; updateControlVisuals(); }
+  function resumeGame() { if (mode !== 'paused') return; mode = 'playing'; pauseOverlay.classList.add('hidden'); lastTime = performance.now(); }
+  function goToMenu() { mode = 'menu'; pauseOverlay.classList.add('hidden'); winOverlay.classList.add('hidden'); gameOverOverlay.classList.add('hidden'); startOverlay.classList.remove('hidden'); renderMenus(); }
 
   camBtn.addEventListener('click', () => { camMode = (camMode + 1) % 3; showToast(['Камера: Открытый мир', 'Камера: Близкая', 'Камера: Сверху'][camMode]); });
-  soundBtn.addEventListener('click', () => {
-    if (!currentAccount) return;
-    currentAccount.muted = !currentAccount.muted;
-    persistCurrentProfile();
-    soundBtn.textContent = currentAccount.muted ? '🔇' : '🔊';
-  });
+  soundBtn.addEventListener('click', () => { if (!currentAccount) return; currentAccount.muted = !currentAccount.muted; persistCurrentProfile(); soundBtn.textContent = currentAccount.muted ? '🔇' : '🔊'; });
   pauseBtn.addEventListener('click', () => { if (mode === 'playing') pauseGame(); else if (mode === 'paused') resumeGame(); });
 
   modeLevelsBtn.addEventListener('click', () => { currentAccount.playStyle = 'levels'; persistCurrentProfile(); renderMenus(); });
@@ -2483,6 +3330,117 @@
   overToMenuBtn.addEventListener('click', goToMenu);
   shareThreadsBtn.addEventListener('click', copyShareText);
   winShareThreadsBtn.addEventListener('click', copyShareText);
+  winDownloadCardBtn.addEventListener('click', downloadRecordCard);
+  overDownloadCardBtn.addEventListener('click', downloadRecordCard);
+
+
+  // ==================== ONE-HAND SWIPE CONTROLS ON CANVAS ====================
+  let touchStartX = 0, touchStartY = 0, swipeTimer = null;
+  canvas.addEventListener('touchstart', (e) => {
+    if (mode !== 'playing' || !e.touches.length) return;
+    ensureAudio();
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+
+  canvas.addEventListener('touchend', (e) => {
+    if (mode !== 'playing' || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) > 32 && Math.abs(dx) > Math.abs(dy)) {
+      const dir = dx > 0 ? 'right' : 'left';
+      input.left = (dir === 'left'); input.right = (dir === 'right');
+      updateControlVisuals();
+      clearTimeout(swipeTimer);
+      swipeTimer = setTimeout(() => { input.left = false; input.right = false; updateControlVisuals(); }, 210);
+    } else if (Math.abs(dy) > 38 && Math.abs(dy) > Math.abs(dx)) {
+      const k = dy < 0 ? 'gas' : 'brake';
+      input.gas = (k === 'gas'); input.brake = (k === 'brake');
+      updateControlVisuals();
+      clearTimeout(swipeTimer);
+      swipeTimer = setTimeout(() => { input.gas = false; input.brake = false; updateControlVisuals(); }, 340);
+    }
+  }, { passive: true });
+
+  // ==================== LANGUAGE SWITCHER (RU / KZ) ====================
+  function applyLanguage() {
+    authLangBtn.textContent = T('langBtn');
+    menuLangBtn.textContent = currentLang === 'ru' ? 'ҚАЗ' : 'РУС';
+    hudLangBtn.textContent = T('hudLang');
+    const ab = document.getElementById('authBadgeTop'); if (ab) ab.textContent = T('authBadge');
+    const ah = authOverlay.querySelector('h1'); if (ah) ah.textContent = T('authTitle');
+    const asub = authOverlay.querySelector('.subtitle'); if (asub) asub.textContent = T('authSub');
+    guestBtn.textContent = T('guestBtn');
+    authSubmitBtn.textContent = authMode === 'register' ? T('createBtn') : T('loginBtn');
+    const lm = document.getElementById('lblMode'); if (lm) lm.textContent = T('lblMode');
+    const lw = document.getElementById('lblWeather'); if (lw) lw.textContent = T('lblWeather');
+    const mapTxt = {
+      txtModeLevels: 'mLevels', subModeLevels: 'mLevelsSub',
+      txtModeDaily: 'mDaily', subModeDaily: 'mDailySub',
+      txtModeArcade: 'mArcade', subModeArcade: 'mArcadeSub',
+      txtModeFree: 'mFree', subModeFree: 'mFreeSub',
+      wAuto: 'wAuto', wDay: 'wDay', wNight: 'wNight', wRain: 'wRain', wSmog: 'wSmog', wIce: 'wIce'
+    };
+    Object.keys(mapTxt).forEach(id => { const el = document.getElementById(id); if (el) el.textContent = T(mapTxt[id]); });
+    winChallengeBtn.textContent = T('challengeBtnText');
+    overChallengeBtn.textContent = T('challengeBtnText');
+    if (activeChallenge) {
+      authChallengeBanner.textContent = T('chBanner')(activeChallenge);
+      authChallengeBanner.classList.add('visible');
+    }
+    if (currentAccount) { renderMenus(); updateHud(); }
+  }
+
+  function toggleLanguage() {
+    currentLang = currentLang === 'ru' ? 'kz' : 'ru';
+    try { localStorage.setItem('almaty_lang_v4', currentLang); } catch (e) {}
+    applyLanguage();
+    showToast(currentLang === 'kz' ? 'Тіл: Қазақша 🇰🇿' : 'Язык: Русский 🇷🇺');
+  }
+  authLangBtn.addEventListener('click', toggleLanguage);
+  menuLangBtn.addEventListener('click', toggleLanguage);
+  hudLangBtn.addEventListener('click', toggleLanguage);
+
+  modeDailyBtn.addEventListener('click', () => {
+    currentAccount.playStyle = 'daily';
+    persistCurrentProfile();
+    renderMenus();
+  });
+
+  weatherRow.addEventListener('click', (e) => {
+    const btn = e.target.closest('.weather-chip');
+    if (!btn || !currentAccount) return;
+    currentAccount.selectedWeather = btn.dataset.w;
+    persistCurrentProfile();
+    applyWeatherToScene(currentStreet);
+    renderMenus();
+  });
+
+  // ==================== SHARE CHALLENGE FRIEND LINK ====================
+  function shareChallengeLink() {
+    const baseUrl = (window.location.href && window.location.href.startsWith('http'))
+      ? window.location.href.split('?')[0]
+      : 'https://andariman14-ops.github.io/almaty-parking/';
+    const q = new URLSearchParams({
+      ch_name: currentAccount ? currentAccount.nick : 'Almaty02',
+      ch_score: String(Math.floor(score)),
+      ch_car: currentCar ? currentCar.name : 'Camry 70',
+      ch_mode: currentAccount ? currentAccount.playStyle : 'arcade'
+    });
+    const url = `${baseUrl}?${q.toString()}`;
+    const msg = currentLang === 'kz'
+      ? `Алматы 3D ойынында ${Math.floor(score)} ұпай жинадым (${currentCar.name}). Менен асып көр: ${url}`
+      : `Я набрал ${Math.floor(score)} очков в «Парковке в Алматы 3D» на ${currentCar.name}. Сможешь побить? ${url}`;
+    if (navigator.share) {
+      navigator.share({ title: 'Алматы 3D — Вызов', text: msg, url }).catch(() => fallbackCopy(msg));
+    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(msg).then(() => showToast(T('chCopied'))).catch(() => fallbackCopy(msg));
+    } else {
+      fallbackCopy(msg);
+    }
+  }
+  winChallengeBtn.addEventListener('click', shareChallengeLink);
+  overChallengeBtn.addEventListener('click', shareChallengeLink);
 
   window.addEventListener('resize', resize);
 
@@ -2492,17 +3450,15 @@
     populateStreetScenery(STREETS[0]);
     resize();
 
-    // Auto-login if returning player, otherwise show Registration screen (every new user starts fresh!)
+    applyLanguage();
+    if (tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.user && tgApp.initDataUnsafe.user.first_name) {
+      if (!authNick.value) authNick.value = tgApp.initDataUnsafe.user.first_name.slice(0, 18);
+    }
     let savedKey = '';
     try { savedKey = localStorage.getItem(CURRENT_USER_KEY) || ''; } catch (e) {}
     const map = loadAllLocalAccounts();
-    if (savedKey && map[savedKey]) {
-      enterMenuWithAccount(map[savedKey]);
-    } else {
-      mode = 'auth';
-      authOverlay.classList.remove('hidden');
-      startOverlay.classList.add('hidden');
-    }
+    if (savedKey && map[savedKey]) enterMenuWithAccount(map[savedKey]);
+    else { mode = 'auth'; authOverlay.classList.remove('hidden'); startOverlay.classList.add('hidden'); }
 
     lastTime = performance.now();
     if (rafId) cancelAnimationFrame(rafId);

@@ -1508,8 +1508,13 @@
         method: 'POST',
         headers: sbHeaders({ 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates' }),
         body: JSON.stringify({
-          nick_key: acc.nick.toLowerCase(), nick: acc.nick, district: acc.district, pin: acc.pin,
-          best_score: Math.floor(acc.best), coins: acc.coins, max_level: acc.maxLevel, total_parks: acc.totalParks, unlocked_cars: acc.unlockedCars
+          nick_key: acc.nick.toLowerCase(),
+          nick: acc.nick,
+          district: acc.district,
+          pin: acc.pin,
+          best_score: Math.floor(acc.best),
+          coins: acc.coins,
+          max_level: acc.maxLevel
         })
       });
     } catch (e) {}
